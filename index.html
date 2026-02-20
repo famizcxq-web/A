@@ -1,10 +1,295 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
+<html lang="th" style="background-color: transparent;"><head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.13/html-to-image.min.js" integrity="sha512-iZ2ORl595Wx6miw+GuadDet4WQbdSWS3JLMoNfY8cRGoEFy6oT3G9IbcrBeL6AfkgpA51ETt/faX6yLV+/gFJg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script>
+      (function() {
+        const originalConsole = window.console;
+        window.console = {
+          log: (...args) => {
+            originalConsole.log(...args);
+            window.parent.postMessage({ type: 'console', message: args.join(' ') }, '*');
+          },
+          error: (...args) => {
+            originalConsole.error(...args);
+            window.parent.postMessage({ type: 'console', message: 'Error: ' + args.join(' ') }, '*');
+          },
+          warn: (...args) => {
+            originalConsole.warn(...args);
+            window.parent.postMessage({ type: 'console', message: 'Warning: ' + args.join(' ') }, '*');
+          }
+        };
+
+        let requestId = 0;
+        let callbacksMap = new Map();
+        let streamControllers = new Map();
+        
+        window.claude = {
+          complete: (prompt) => {
+            return new Promise((resolve, reject) => {
+              const id = requestId++;
+              callbacksMap.set(id, { resolve, reject });
+              window.parent.postMessage({ type: 'claudeComplete', id, prompt }, '*');
+            });
+          }
+        };
+
+        window.storage = {
+          get: (key, shared = false) => {
+            return new Promise((resolve, reject) => {
+              const id = requestId++;
+              callbacksMap.set(id, { resolve, reject });
+              window.parent.postMessage({ type: 'storageGet', id, key, shared }, '*');
+            });
+          },
+          set: (key, value, shared = false) => {
+            return new Promise((resolve, reject) => {
+              const id = requestId++;
+              callbacksMap.set(id, { resolve, reject });
+              window.parent.postMessage({ type: 'storageSet', id, key, value, shared }, '*');
+            });
+          },
+          delete: (key, shared = false) => {
+            return new Promise((resolve, reject) => {
+              const id = requestId++;
+              callbacksMap.set(id, { resolve, reject });
+              window.parent.postMessage({ type: 'storageDelete', id, key, shared }, '*');
+            });
+          },
+          list: (prefix, shared = false) => {
+            return new Promise((resolve, reject) => {
+              const id = requestId++;
+              callbacksMap.set(id, { resolve, reject });
+              window.parent.postMessage({ type: 'storageList', id, prefix, shared }, '*');
+            });
+          }
+        };
+
+        let pendingBlobs = new Map();
+        URL.createObjectURL = (blob) => {
+          // Store the blob and create an ID and URL for it
+          const blobId = `blob-${Date.now()}-${Math.random()}`;
+          pendingBlobs.set(blobId, blob);
+          return `blob-request://${blobId}`;
+        };
+
+        URL.revokeObjectURL = (url) => {
+          // Remove the blob from our store
+          const blobId = url.replace("blob-request://", "");
+          pendingBlobs.delete(blobId);
+        };
+
+        const getBlobFromURL = (url) => {
+          const blobId = url.replace("blob-request://", "");
+          return pendingBlobs.get(blobId);
+        };
+
+        // Override global fetch with streaming support
+        window.fetch = (url, init = {}) => {
+          return new Promise((resolve, reject) => {
+            const id = requestId++;
+            const channelId = `fetch-${id}-${Date.now()}`;
+            
+            callbacksMap.set(id, { 
+              resolve: (response) => {
+                // Create a ReadableStream for the response body
+                const stream = new ReadableStream({
+                  start(controller) {
+                    streamControllers.set(channelId, controller);
+                  },
+                  cancel() {
+                    streamControllers.delete(channelId);
+                  }
+                });
+                
+                // Create and return the Response with the stream
+                resolve(new Response(stream, {
+                  status: response.status,
+                  statusText: response.statusText,
+                  headers: response.headers
+                }));
+              },
+              reject,
+              channelId
+            });
+            
+            window.parent.postMessage({
+              type: 'proxyFetch',
+              id,
+              url,
+              init,
+              channelId
+            }, '*');
+          });
+        };
+
+        window.addEventListener('message', async (event) => {
+          if (event.data.type === 'takeScreenshot') {
+            const rootElement = document.getElementById('artifacts-component-root-html');
+            if (!rootElement) {
+              window.parent.postMessage({
+                type: 'screenshotError',
+                error: new Error('Root element not found'),
+              }, '*');
+            }
+            const screenshot = await htmlToImage.toPng(rootElement, {
+              imagePlaceholder:
+                "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAA1JREFUGFdjePDgwX8ACOQDoNsk0PMAAAAASUVORK5CYII=",
+            });
+            window.parent.postMessage({
+              type: 'screenshotData',
+              data: screenshot,
+            }, '*');
+          } else if (event.data.type === 'claudeComplete') {
+            const callback = callbacksMap.get(event.data.id);
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+            } else {
+              callback.resolve(event.data.completion);
+            }
+            callbacksMap.delete(event.data.id);
+          } else if (event.data.type === 'proxyFetchResponse') {
+            const callback = callbacksMap.get(event.data.id);
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+              callbacksMap.delete(event.data.id);
+            } else {
+              // Initial response with headers, status, etc.
+              callback.resolve({
+                status: event.data.status,
+                statusText: event.data.statusText,
+                headers: event.data.headers
+              });
+              // Don't delete the callback yet if streaming
+              if (!event.data.body) {
+                callbacksMap.delete(event.data.id);
+              }
+            }
+          } else if (event.data.type === 'proxyFetchStream') {
+            // Handle streaming data chunks
+            const controller = streamControllers.get(event.data.channelId);
+            if (controller) {
+              if (event.data.error) {
+                controller.error(new Error(event.data.error));
+                streamControllers.delete(event.data.channelId);
+              } else if (event.data.done) {
+                controller.close();
+                streamControllers.delete(event.data.channelId);
+                // Clean up the callback
+                const callback = Array.from(callbacksMap.entries()).find(
+                  ([_, value]) => value.channelId === event.data.channelId
+                );
+                if (callback) {
+                  callbacksMap.delete(callback[0]);
+                }
+              } else if (event.data.chunk) {
+                controller.enqueue(new Uint8Array(event.data.chunk));
+              }
+            }
+          } else if (event.data.type === 'storageGet') {
+            const callback = callbacksMap.get(event.data.id);
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+            } else {
+              callback.resolve(event.data.result);
+            }
+            callbacksMap.delete(event.data.id);
+          } else if (event.data.type === 'storageSet') {
+            const callback = callbacksMap.get(event.data.id);
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+            } else {
+              callback.resolve(event.data.result);
+            }
+            callbacksMap.delete(event.data.id);
+          } else if (event.data.type === 'storageDelete') {
+            const callback = callbacksMap.get(event.data.id);
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+            } else {
+              callback.resolve(event.data.result);
+            }
+            callbacksMap.delete(event.data.id);
+          } else if (event.data.type === 'storageList') {
+            const callback = callbacksMap.get(event.data.id);
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+            } else {
+              callback.resolve(event.data.result);
+            }
+            callbacksMap.delete(event.data.id);
+          }
+        });
+
+        window.addEventListener('click', (event) => {
+          const isEl = event.target instanceof HTMLElement;
+          if (!isEl) return;
+    
+          // find ancestor links
+          const linkEl = event.target.closest("a");
+          if (!linkEl || !linkEl.href) return;
+    
+          event.preventDefault();
+          event.stopImmediatePropagation();
+    
+          if (linkEl.href.startsWith("blob-request:")) {
+            const blob = getBlobFromURL(linkEl.href);
+            if (!blob) return;
+            void blob.arrayBuffer().then((data) => {
+              window.parent.postMessage({
+                type: "downloadFile",
+                filename: linkEl.download,
+                data,
+                mimeType: blob.type || "application/octet-stream",
+              });
+            });
+          } else if (linkEl.href.startsWith("data:")) {
+            const [header, base64Data] = linkEl.href.split(",");
+            const mimeMatch = header.match(/data:([^;]+)/);
+            const mimeType = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+            const binaryString = atob(base64Data);
+            const data = Uint8Array.from(binaryString, (c) =>
+              c.charCodeAt(0),
+            ).buffer;
+            window.parent.postMessage({
+              type: "downloadFile",
+              filename: linkEl.download,
+              data,
+              mimeType,
+            });
+          } else {
+            let linkUrl;
+            try {
+              linkUrl = new URL(linkEl.href);
+            } catch (error) {
+              return;
+            }
+    
+            if (linkUrl.hostname === window.location.hostname) return;
+      
+            window.parent.postMessage({
+              type: 'openExternal',
+              href: linkEl.href,
+            }, '*');
+          }
+      });
+
+        const originalOpen = window.open;
+        window.open = function (url) {
+          window.parent.postMessage({
+            type: "openExternal",
+            href: url,
+          }, "*");
+        };
+
+        window.addEventListener('error', (event) => {
+          window.parent.postMessage({ type: 'console', message: 'Uncaught Error: ' + event.message }, '*');
+        });
+      })();
+    </script>
+  
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MLBB Academy — คู่มือผู้เล่น</title>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Sarabun:wght@300;400;600&family=Black+Ops+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&amp;family=Sarabun:wght@300;400;600&amp;family=Black+Ops+One&amp;display=swap" rel="stylesheet" media="all" onload="this.media='all'">
 <style>
   :root {
     --gold: #f0b429;
@@ -431,89 +716,62 @@
   
   /* VIDEO SECTION */
   .vid-layout { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
-  .vid-thumb-card { flex: 1.2; min-width: 260px; }
-  .vid-thumbnail {
-    position: relative; border-radius: 14px; overflow: hidden;
-    cursor: pointer; aspect-ratio: 16/9;
-    border: 2px solid rgba(255,30,30,0.25);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-    background: #111;
+  .vid-player-col { flex: 1.4; min-width: 280px; }
+  .vid-thumb-wrap {
+    position: relative; border-radius: 16px; overflow: hidden;
+    cursor: pointer; aspect-ratio: 16/9; background: #0a0a0a;
+    border: 2px solid rgba(255,40,40,0.3);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,40,40,0.1);
   }
-  .vid-thumbnail img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
-  .vid-thumbnail:hover img { transform: scale(1.03); }
-  .vid-play-overlay {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    background: rgba(0,0,0,0.35); transition: background 0.2s;
+  .vid-thumb-wrap img { width:100%; height:100%; object-fit:cover; display:block; transition: transform 0.4s; }
+  .vid-thumb-wrap:hover img { transform: scale(1.04); }
+  .vid-play-over {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: rgba(0,0,0,0.38); transition: background 0.2s;
   }
-  .vid-thumbnail:hover .vid-play-overlay { background: rgba(0,0,0,0.2); }
-  .vid-play-btn {
-    width: 64px; height: 64px; background: rgba(255,30,30,0.9);
+  .vid-thumb-wrap:hover .vid-play-over { background: rgba(0,0,0,0.18); }
+  .vid-play-circle {
+    width: 68px; height: 68px; background: rgba(255,0,0,0.9);
     border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-size: 24px; padding-left: 4px;
-    box-shadow: 0 4px 20px rgba(255,0,0,0.5);
+    font-size: 26px; padding-left: 5px;
+    box-shadow: 0 0 30px rgba(255,0,0,0.5);
     transition: transform 0.2s;
   }
-  .vid-thumbnail:hover .vid-play-btn { transform: scale(1.1); }
-  .vid-duration {
+  .vid-thumb-wrap:hover .vid-play-circle { transform: scale(1.12); }
+  .vid-play-hint { font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 14px; color: white; letter-spacing: 1px; }
+  .vid-dur-badge {
     position: absolute; bottom: 10px; right: 10px;
     background: rgba(0,0,0,0.85); color: white;
-    font-size: 12px; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 12px; font-family: "Rajdhani", sans-serif; font-weight: 700;
     padding: 2px 8px; border-radius: 4px;
   }
-  .vid-meta { margin-top: 14px; }
-  .vid-channel { font-size: 13px; color: var(--text2); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-  .yt-dot { color: #ff4444; font-size: 10px; }
-  .vid-title-text { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 17px; color: var(--text); line-height: 1.4; margin-bottom: 12px; }
-  .vid-open-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,30,30,0.12); border: 1px solid rgba(255,30,30,0.3);
-    color: #ff6b6b; text-decoration: none; padding: 8px 18px;
-    border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-weight: 700;
-    font-size: 14px; transition: all 0.2s;
+  .vid-iframe-wrap {
+    position: relative; border-radius: 16px; overflow: hidden;
+    aspect-ratio: 16/9;
+    border: 2px solid rgba(255,40,40,0.3);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
   }
-  .vid-open-btn:hover { background: rgba(255,30,30,0.22); color: white; }
-  .vid-ts-panel {
-    flex: 1; min-width: 280px;
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; overflow: hidden;
-    backdrop-filter: blur(12px);
-  }
-  .vid-ts-header {
-    background: linear-gradient(90deg, rgba(240,180,41,0.12), transparent);
-    border-bottom: 1px solid rgba(240,180,41,0.15);
-    padding: 14px 18px;
-    font-family: 'Rajdhani', sans-serif; font-weight: 700;
-    font-size: 15px; color: var(--gold);
-    display: flex; align-items: center; gap: 8px;
-  }
+  .vid-iframe-wrap iframe { width: 100%; height: 100%; display: block; }
+  .vid-meta-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .vid-yt-badge { background: #ff0000; color: white; font-size: 11px; font-family: "Rajdhani", sans-serif; font-weight: 700; padding: 3px 10px; border-radius: 4px; white-space: nowrap; }
+  .vid-meta-title { font-size: 13px; color: var(--text2); line-height: 1.4; }
+  .vid-ts-col { flex: 1; min-width: 260px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; backdrop-filter: blur(12px); }
+  .vid-ts-hd { background: linear-gradient(90deg, rgba(240,180,41,0.1), transparent); border-bottom: 1px solid rgba(240,180,41,0.15); padding: 14px 18px; font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 15px; color: var(--gold); }
   .vid-ts-list { display: flex; flex-direction: column; }
-  .vid-ts-row {
-    display: flex; align-items: center; gap: 10px;
-    padding: 11px 16px;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    text-decoration: none;
-    transition: all 0.18s;
-    cursor: pointer;
-  }
+  .vid-ts-row { display: flex; align-items: center; gap: 9px; padding: 11px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); cursor: pointer; transition: all 0.18s; }
   .vid-ts-row:last-child { border-bottom: none; }
-  .vid-ts-row:hover { background: rgba(240,180,41,0.07); padding-left: 20px; }
-  .vid-ts-time {
-    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px;
-    color: #ff5555; background: rgba(255,60,60,0.1);
-    border: 1px solid rgba(255,60,60,0.2);
-    padding: 2px 7px; border-radius: 5px;
-    min-width: 44px; text-align: center; flex-shrink: 0;
-  }
-  .vid-ts-body { flex: 1; }
-  .vid-ts-name { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px; color: var(--text); }
-  .vid-ts-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
-  .vid-ts-badge {
-    font-size: 10px; padding: 2px 7px; border-radius: 50px;
-    font-family: 'Rajdhani', sans-serif; font-weight: 700;
-    flex-shrink: 0; border: 1px solid;
-  }
-  .vid-ts-ext { color: var(--gold); font-size: 13px; opacity: 0.4; flex-shrink: 0; }
-  .vid-ts-row:hover .vid-ts-ext { opacity: 1; }
+  .vid-ts-row:hover, .vid-ts-active { background: rgba(240,180,41,0.08); padding-left: 20px; }
+  .vid-ts-t { font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 13px; color: #ff5555; background: rgba(255,60,60,0.1); border: 1px solid rgba(255,60,60,0.25); padding: 2px 7px; border-radius: 5px; min-width: 44px; text-align: center; flex-shrink: 0; }
+  .vid-ts-b { flex: 1; }
+  .vid-ts-n { font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 14px; color: var(--text); }
+  .vid-ts-d { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .vid-ts-badge { font-size: 10px; padding: 2px 7px; border-radius: 50px; font-family: "Rajdhani", sans-serif; font-weight: 700; flex-shrink: 0; border: 1px solid; }
+  .vid-ts-play { color: var(--gold); font-size: 11px; opacity: 0.35; flex-shrink: 0; transition: opacity 0.15s; }
+  .vid-ts-row:hover .vid-ts-play, .vid-ts-active .vid-ts-play { opacity: 1; }
+  .vid-yt-link { display: block; text-align: center; padding: 12px; background: rgba(255,30,30,0.1); border-top: 1px solid rgba(255,30,30,0.2); color: #ff6b6b; text-decoration: none; font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 14px; transition: all 0.2s; }
+  .vid-yt-link:hover { background: rgba(255,30,30,0.2); color: white; }
+
   @media (max-width: 768px) {
     .vid-layout { flex-direction: column; }
   }
@@ -623,9 +881,40 @@
   }
   .ts-item.ts-active .ts-arrow { opacity: 1; color: var(--gold2); }
 
+
+  /* COPY BUTTON */
+  .copy-btn-wrap {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  }
+  .copy-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--gold), #e68900);
+    color: #0a1628; border: none; border-radius: 50px;
+    padding: 12px 22px; font-family: 'Rajdhani', Arial, sans-serif;
+    font-weight: 700; font-size: 15px; letter-spacing: 0.5px;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(240,180,41,0.5);
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(240,180,41,0.6); }
+  .copy-btn:active { transform: scale(0.97); }
+  .copy-btn.copied {
+    background: linear-gradient(135deg, #00c853, #00a844);
+    box-shadow: 0 4px 20px rgba(0,200,83,0.5);
+  }
+  .copy-toast {
+    position: fixed; bottom: 80px; right: 24px; z-index: 999;
+    background: rgba(0,200,83,0.95); color: white;
+    padding: 10px 18px; border-radius: 10px;
+    font-family: 'Rajdhani', Arial, sans-serif; font-weight: 700; font-size: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    opacity: 0; transform: translateY(10px);
+    transition: all 0.3s; pointer-events: none;
+  }
+  .copy-toast.show { opacity: 1; transform: translateY(0); }
+
 </style>
 </head>
-<body>
+<body id="artifacts-component-root-html" style="background-color: transparent;">
 
 <header>
   <div class="container">
@@ -1023,106 +1312,101 @@
   <!-- VIDEO SECTION -->
   <section style="background: rgba(0,0,0,0.25); padding: 60px 0;">
     <div class="container">
-      <div class="section-title">&#x1F3AC; <span class="accent">วิดีโอ</span>แนะนำการเล่น</div>
+      <div class="section-title">🎬 <span class="accent">วิดีโอ</span>แนะนำการเล่น</div>
       <div class="divider"></div>
-      <p class="section-sub">คลิปจาก Doyser อธิบายการเดินเกมทุกตำแหน่งใน MLBB — กดปุ่ม timestamp เพื่อข้ามไปยังตำแหน่งที่สนใจได้เลย</p>
+      <p class="section-sub">คลิปจาก Doyser อธิบายการเดินเกมทุกตำแหน่งใน MLBB — กดปุ่ม timestamp เพื่อเล่นวิดีโอตรงช่วงนั้นได้เลย</p>
 
       <div class="vid-layout">
-        <!-- Thumbnail Card -->
-        <div class="vid-thumb-card">
-          <div class="vid-thumbnail" onclick="openYT(0)">
-            <img src="https://img.youtube.com/vi/9sMXma94aKs/maxresdefault.jpg" alt="MLBB Guide Video" onerror="this.src='https://img.youtube.com/vi/9sMXma94aKs/hqdefault.jpg'">
-            <div class="vid-play-overlay">
-              <div class="vid-play-btn">&#x25B6;</div>
+        <!-- Player Box -->
+        <div class="vid-player-col">
+          <!-- Thumbnail shown before play -->
+          <div class="vid-thumb-wrap" id="vidThumb" onclick="startVideo(0)">
+            <img src="https://img.youtube.com/vi/9sMXma94aKs/hqdefault.jpg" onerror="this.src='https://img.youtube.com/vi/9sMXma94aKs/hqdefault.jpg'" alt="MLBB Guide Thumbnail">
+            <div class="vid-play-over">
+              <div class="vid-play-circle">▶</div>
+              <div class="vid-play-hint">กดเพื่อเล่นวิดีโอ</div>
             </div>
-            <div class="vid-duration">26:35</div>
+            <div class="vid-dur-badge">26:35</div>
           </div>
-          <div class="vid-meta">
-            <div class="vid-channel">
-              <span class="yt-dot">&#x25CF;</span> Doyser
-            </div>
-            <div class="vid-title-text">MLBB Talk: แนวทางการเดินเกมทุกตำแหน่ง</div>
-            <a href="https://youtu.be/9sMXma94aKs" target="_blank" rel="noopener" class="vid-open-btn">
-              &#x1F517; เปิดใน YouTube
-            </a>
+          <!-- iframe hidden until play -->
+          <div class="vid-iframe-wrap" id="vidIframe" style="display:none;">
+            <iframe id="ytIframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="">
+            </iframe>
+          </div>
+          <div class="vid-meta-row">
+            <span class="vid-yt-badge">● YouTube</span>
+            <span class="vid-meta-title">MLBB Talk: แนวทางการเดินเกมทุกตำแหน่ง — Doyser</span>
           </div>
         </div>
 
-        <!-- Timestamps -->
-        <div class="vid-ts-panel">
-          <div class="vid-ts-header">&#x23F1; เลือกดูตามตำแหน่ง</div>
+        <!-- Timestamps Panel -->
+        <div class="vid-ts-col">
+          <div class="vid-ts-hd">⏱ เลือกช่วงเวลา — กดเล่นทันที</div>
           <div class="vid-ts-list">
 
-            <a href="https://youtu.be/9sMXma94aKs?t=0" target="_blank" rel="noopener" class="vid-ts-row">
-              <div class="vid-ts-time">0:00</div>
-              <div class="vid-ts-body">
-                <div class="vid-ts-name">&#x1F3AC; Intro — ภาพรวมทุกตำแหน่ง</div>
-                <div class="vid-ts-sub">เริ่มต้นที่นี่ก่อนดูตำแหน่งที่สนใจ</div>
+            <div class="vid-ts-row" onclick="startVideo(0)">
+              <div class="vid-ts-t">0:00</div>
+              <div class="vid-ts-b">
+                <div class="vid-ts-n">🎬 Intro — ภาพรวมทุกตำแหน่ง</div>
+                <div class="vid-ts-d">เริ่มที่นี่ก่อนเพื่อเข้าใจภาพรวม</div>
               </div>
-              <div class="vid-ts-ext">&#x2197;</div>
-            </a>
+              <div class="vid-ts-play">▶</div>
+            </div>
 
-            <a href="https://youtu.be/9sMXma94aKs?t=44" target="_blank" rel="noopener" class="vid-ts-row">
-              <div class="vid-ts-time">0:44</div>
-              <div class="vid-ts-body">
-                <div class="vid-ts-name">&#x2694;&#xFE0F; EXP Lane (Fighter)</div>
-                <div class="vid-ts-sub">การ 1v1, Split Push และยืนเลน EXP</div>
+            <div class="vid-ts-row" onclick="startVideo(44)">
+              <div class="vid-ts-t">0:44</div>
+              <div class="vid-ts-b">
+                <div class="vid-ts-n">⚔️ EXP Lane (Fighter)</div>
+                <div class="vid-ts-d">การ 1v1, Split Push และยืนเลน EXP</div>
               </div>
-              <span class="vid-ts-badge" style="background:rgba(239,83,80,0.15);color:#ff7043;border-color:#ef535044">Fighter</span>
-              <div class="vid-ts-ext">&#x2197;</div>
-            </a>
+              <span class="vid-ts-badge" style="background:rgba(239,83,80,0.15);color:#ff7043;border-color:#ef535055">Fighter</span>
+              <div class="vid-ts-play">▶</div>
+            </div>
 
-            <a href="https://youtu.be/9sMXma94aKs?t=240" target="_blank" rel="noopener" class="vid-ts-row">
-              <div class="vid-ts-time">4:00</div>
-              <div class="vid-ts-body">
-                <div class="vid-ts-name">&#x1F332; Jungle (Assassin)</div>
-                <div class="vid-ts-sub">ลำดับ Camp, เวลา Gank และ Objective</div>
+            <div class="vid-ts-row" onclick="startVideo(453)">
+              <div class="vid-ts-t">7:33</div>
+              <div class="vid-ts-b">
+                <div class="vid-ts-n">🌲 Jungle (Assassin)</div>
+                <div class="vid-ts-d">ลำดับ Camp, เวลา Gank และ Objective</div>
               </div>
-              <span class="vid-ts-badge" style="background:rgba(126,87,194,0.15);color:#ce93d8;border-color:#7e57c244">Jungler</span>
-              <div class="vid-ts-ext">&#x2197;</div>
-            </a>
+              <span class="vid-ts-badge" style="background:rgba(126,87,194,0.15);color:#ce93d8;border-color:#7e57c255">Jungler</span>
+              <div class="vid-ts-play">▶</div>
+            </div>
 
-            <a href="https://youtu.be/9sMXma94aKs?t=540" target="_blank" rel="noopener" class="vid-ts-row">
-              <div class="vid-ts-time">9:00</div>
-              <div class="vid-ts-body">
-                <div class="vid-ts-name">&#x1F52E; Mid Lane (Mage)</div>
-                <div class="vid-ts-sub">Rotation, Roam ช่วยทีมและควบคุมแผนที่</div>
+            <div class="vid-ts-row" onclick="startVideo(922)">
+              <div class="vid-ts-t">15:22</div>
+              <div class="vid-ts-b">
+                <div class="vid-ts-n">🔮 Mid Lane (Mage)</div>
+                <div class="vid-ts-d">Rotation, Roam ช่วยทีมและควบคุมแผนที่</div>
               </div>
-              <span class="vid-ts-badge" style="background:rgba(66,165,245,0.15);color:#4fc3f7;border-color:#42a5f544">Mage</span>
-              <div class="vid-ts-ext">&#x2197;</div>
-            </a>
+              <span class="vid-ts-badge" style="background:rgba(66,165,245,0.15);color:#4fc3f7;border-color:#42a5f555">Mage</span>
+              <div class="vid-ts-play">▶</div>
+            </div>
 
-            <a href="https://youtu.be/9sMXma94aKs?t=840" target="_blank" rel="noopener" class="vid-ts-row">
-              <div class="vid-ts-time">14:00</div>
-              <div class="vid-ts-body">
-                <div class="vid-ts-name">&#x1F48C; Roaming (Support/Tank)</div>
-                <div class="vid-ts-sub">หน้าที่ Roamer, Vision และ Assist เพื่อน</div>
+            <div class="vid-ts-row" onclick="startVideo(1109)">
+              <div class="vid-ts-t">18:29</div>
+              <div class="vid-ts-b">
+                <div class="vid-ts-n">🏹 Gold Lane (Marksman)</div>
+                <div class="vid-ts-d">ฟาร์ม Gold, Positioning และ Late Game Carry</div>
               </div>
-              <span class="vid-ts-badge" style="background:rgba(102,187,106,0.15);color:#a5d6a7;border-color:#66bb6a44">Roamer</span>
-              <div class="vid-ts-ext">&#x2197;</div>
-            </a>
+              <span class="vid-ts-badge" style="background:rgba(255,167,38,0.15);color:#f0b429;border-color:#ffa72655">Marksman</span>
+              <div class="vid-ts-play">▶</div>
+            </div>
 
-            <a href="https://youtu.be/9sMXma94aKs?t=1109" target="_blank" rel="noopener" class="vid-ts-row">
-              <div class="vid-ts-time">18:29</div>
-              <div class="vid-ts-body">
-                <div class="vid-ts-name">&#x1F3F9; Gold Lane (Marksman)</div>
-                <div class="vid-ts-sub">ฟาร์ม Gold, Positioning และ Late Game Carry</div>
+            <div class="vid-ts-row" onclick="startVideo(1329)">
+              <div class="vid-ts-t">22:09</div>
+              <div class="vid-ts-b">
+                <div class="vid-ts-n">🛡 Roaming (Support/Tank)</div>
+                <div class="vid-ts-d">หน้าที่ Roamer, Vision และ Map Control</div>
               </div>
-              <span class="vid-ts-badge" style="background:rgba(255,167,38,0.15);color:#f0b429;border-color:#ffa72644">Marksman</span>
-              <div class="vid-ts-ext">&#x2197;</div>
-            </a>
-
-            <a href="https://youtu.be/9sMXma94aKs?t=1329" target="_blank" rel="noopener" class="vid-ts-row">
-              <div class="vid-ts-time">22:09</div>
-              <div class="vid-ts-body">
-                <div class="vid-ts-name">&#x1F6E1; Roaming เชิงลึก</div>
-                <div class="vid-ts-sub">เทคนิคขั้นสูง, Map Control และ Vision</div>
-              </div>
-              <span class="vid-ts-badge" style="background:rgba(120,144,156,0.15);color:#b0bec5;border-color:#78909c44">Tank</span>
-              <div class="vid-ts-ext">&#x2197;</div>
-            </a>
+              <span class="vid-ts-badge" style="background:rgba(102,187,106,0.15);color:#a5d6a7;border-color:#66bb6a55">Roamer</span>
+              <div class="vid-ts-play">▶</div>
+            </div>
 
           </div>
+          <a href="https://youtu.be/9sMXma94aKs" target="_blank" rel="noopener" class="vid-yt-link">
+            🔗 เปิดใน YouTube แบบเต็มจอ
+          </a>
         </div>
       </div>
 
@@ -1277,16 +1561,71 @@ document.querySelectorAll('nav a').forEach(a => {
 });
 
 
-function seekVideo(seconds) {
-  const iframe = document.getElementById('ytPlayer');
-  if (iframe) {
-    iframe.src = 'https://www.youtube.com/embed/9sMXma94aKs?start=' + seconds + '&autoplay=1&enablejsapi=1';
-    // Scroll to video
-    iframe.closest('.yt-player-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    // Highlight active timestamp
-    document.querySelectorAll('.ts-item').forEach(el => el.classList.remove('ts-active'));
-    event.currentTarget.classList.add('ts-active');
+
+function startVideo(seconds) {
+  var thumb = document.getElementById('vidThumb');
+  var iframeWrap = document.getElementById('vidIframe');
+  var iframe = document.getElementById('ytIframe');
+  if (thumb) thumb.style.display = 'none';
+  if (iframeWrap) iframeWrap.style.display = 'block';
+  if (iframe) iframe.src = 'https://www.youtube.com/embed/9sMXma94aKs?start=' + seconds + '&autoplay=1';
+  // Highlight active row
+  document.querySelectorAll('.vid-ts-row').forEach(function(r){ r.classList.remove('vid-ts-active'); });
+  if (event && event.currentTarget) event.currentTarget.classList.add('vid-ts-active');
+  // Scroll to player
+  var p = document.getElementById('vidThumb') || document.getElementById('vidIframe');
+  if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+
+function copyCode() {
+  var btn = document.getElementById('copyBtn');
+  var icon = document.getElementById('copyIcon');
+  var text = document.getElementById('copyText');
+  var toast = document.getElementById('copyToast');
+  
+  // Get the full HTML source
+  var code = document.documentElement.outerHTML;
+  
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(function() {
+      showCopied(btn, icon, text, toast);
+    }).catch(function() {
+      fallbackCopy(code, btn, icon, text, toast);
+    });
+  } else {
+    fallbackCopy(code, btn, icon, text, toast);
   }
+}
+
+function fallbackCopy(text, btn, icon, label, toast) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showCopied(btn, icon, label, toast);
+  } catch(e) {
+    label.textContent = 'ลองอีกครั้ง';
+  }
+  document.body.removeChild(ta);
+}
+
+function showCopied(btn, icon, label, toast) {
+  btn.classList.add('copied');
+  icon.textContent = '\u2714';
+  label.textContent = 'คัดลอกแล้ว!';
+  toast.classList.add('show');
+  setTimeout(function() {
+    btn.classList.remove('copied');
+    icon.textContent = '\u2398';
+    label.textContent = 'คัดลอกโค้ด';
+    toast.classList.remove('show');
+  }, 2500);
 }
 
 // Safe init after DOM ready
@@ -1296,5 +1635,16 @@ if (document.readyState === 'loading') {
   renderHeroes();
 }
 </script>
-</body>
-</html>
+
+<!-- COPY CODE BUTTON -->
+<div class="copy-btn-wrap">
+  <button class="copy-btn" id="copyBtn" onclick="copyCode()">
+    <span id="copyIcon">⎘</span>
+    <span id="copyText">คัดลอกโค้ด</span>
+  </button>
+</div>
+<div class="copy-toast" id="copyToast">✅ คัดลอกแล้ว!</div>
+
+
+
+</body></html>
