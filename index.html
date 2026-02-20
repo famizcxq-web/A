@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLBB Academy — คู่มือผู้เล่น</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Sarabun:wght@300;400;600&family=Black+Ops+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  :root {
+    --gold: #f0b429;
+    --gold2: #ffda6e;
+    --blue: #0a1628;
+    --blue2: #0d2042;
+    --blue3: #162d5a;
+    --accent: #4fc3f7;
+    --accent2: #00e5ff;
+    --red: #e53935;
+    --green: #00c853;
+    --purple: #8b5cf6;
+    --orange: #ff7043;
+    --text: #e8eaf6;
+    --text2: #b0bec5;
+    --card: rgba(22,45,90,0.7);
+    --border: rgba(240,180,41,0.25);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--blue);
+    color: var(--text);
+    font-family: 'Sarabun', Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* animated bg */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(79,195,247,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 80%, rgba(240,180,41,0.06) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(79,195,247,0.015) 60px, rgba(79,195,247,0.015) 61px),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(79,195,247,0.015) 60px, rgba(79,195,247,0.015) 61px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(180deg, rgba(8,15,35,0.98) 0%, rgba(10,22,40,0.92) 100%);
+    border-bottom: 2px solid var(--gold);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 30px rgba(240,180,41,0.2);
+  }
+  header .container {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 12px; padding-bottom: 12px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--gold), #e68900);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 0 20px rgba(240,180,41,0.5);
+  }
+  .logo-text { font-family: 'Black Ops One', Impact, fantasy; font-size: 22px; }
+  .logo-text span { color: var(--gold); }
+  .logo-sub { font-family: 'Sarabun', Arial, sans-serif; font-size: 11px; color: var(--text2); letter-spacing: 2px; text-transform: uppercase; }
+  nav { display: flex; gap: 4px; }
+  nav a {
+    color: var(--text2); text-decoration: none;
+    padding: 8px 14px; border-radius: 8px;
+    font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 14px;
+    transition: all 0.2s; letter-spacing: 0.5px;
+    border: 1px solid transparent;
+  }
+  nav a:hover { color: var(--gold); background: rgba(240,180,41,0.1); border-color: rgba(240,180,41,0.2); }
+  nav a.active { color: var(--gold); border-color: rgba(240,180,41,0.3); }
+
+  /* HERO */
+  .hero {
+    padding: 80px 0 60px;
+    text-align: center;
+    position: relative;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(79,195,247,0.12);
+    border: 1px solid rgba(79,195,247,0.3);
+    color: var(--accent);
+    font-size: 12px; letter-spacing: 3px;
+    padding: 6px 18px; border-radius: 50px;
+    font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 600;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Black Ops One', Impact, fantasy;
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 1.05;
+    margin-bottom: 16px;
+    text-shadow: 0 0 60px rgba(240,180,41,0.3);
+  }
+  .hero h1 .gold { color: var(--gold); }
+  .hero p { font-size: 18px; color: var(--text2); max-width: 600px; margin: 0 auto 40px; }
+  .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), #e68900);
+    color: #0a1628; font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700;
+    padding: 14px 32px; border-radius: 10px; border: none;
+    font-size: 16px; letter-spacing: 1px; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(240,180,41,0.4);
+    transition: all 0.2s; text-transform: uppercase;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(240,180,41,0.5); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--accent); font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700;
+    padding: 14px 32px; border-radius: 10px;
+    border: 2px solid rgba(79,195,247,0.4);
+    font-size: 16px; letter-spacing: 1px; cursor: pointer;
+    transition: all 0.2s; text-transform: uppercase;
+  }
+  .btn-secondary:hover { background: rgba(79,195,247,0.1); border-color: var(--accent); }
+
+  /* SECTION */
+  section { padding: 60px 0; }
+  .section-title {
+    font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700;
+    font-size: 32px; letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .section-title .accent { color: var(--gold); }
+  .section-sub { color: var(--text2); margin-bottom: 40px; font-size: 15px; }
+  .divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--gold), transparent); margin: 12px 0 32px; border-radius: 2px; }
+
+  /* QUICK STATS */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px; margin-bottom: 60px;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px 20px; text-align: center;
+    backdrop-filter: blur(12px);
+    transition: transform 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-4px); }
+  .stat-card .num { font-family: 'Black Ops One', Impact, fantasy; font-size: 36px; color: var(--gold); }
+  .stat-card .lbl { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  /* MAP SECTION */
+  .map-section { }
+  .map-visual {
+    position: relative;
+    background: linear-gradient(135deg, #0a2010 0%, #0d2a1a 50%, #0a2010 100%);
+    border: 2px solid rgba(79,195,247,0.2);
+    border-radius: 20px; overflow: hidden;
+    aspect-ratio: 1/1; max-width: 480px;
+    box-shadow: 0 0 60px rgba(0,200,83,0.1), inset 0 0 60px rgba(0,0,0,0.3);
+  }
+  .map-grid {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 47px, rgba(79,195,247,0.05) 47px, rgba(79,195,247,0.05) 48px),
+      repeating-linear-gradient(90deg, transparent, transparent 47px, rgba(79,195,247,0.05) 47px, rgba(79,195,247,0.05) 48px);
+  }
+  /* rivers */
+  .river-h, .river-v {
+    position: absolute; background: rgba(79,195,247,0.25);
+    border-radius: 4px;
+  }
+  .river-h { height: 8px; width: 100%; top: 50%; transform: translateY(-50%); }
+  .river-v { width: 8px; height: 100%; left: 50%; transform: translateX(-50%); }
+  /* lanes */
+  .lane {
+    position: absolute; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.5);
+    border-radius: 4px;
+  }
+  .lane-top { top: 2%; left: 2%; right: 55%; height: 8%; }
+  .lane-mid { top: 38%; left: 38%; right: 38%; height: 24%; writing-mode: horizontal-tb; }
+  .lane-bot { bottom: 2%; right: 2%; left: 55%; height: 8%; }
+  .lane-jungle-top { top: 10%; left: 10%; right: 55%; height: 38%; }
+  .lane-jungle-bot { bottom: 10%; right: 10%; left: 55%; height: 38%; }
+  /* towers */
+  .tower {
+    position: absolute; width: 14px; height: 14px;
+    border-radius: 50%; border: 2px solid;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 7px; font-weight: bold;
+  }
+  .tower.blue { background: rgba(30,100,255,0.6); border-color: #4fc3f7; }
+  .tower.red { background: rgba(255,50,50,0.6); border-color: #ef9a9a; }
+  /* bases */
+  .base {
+    position: absolute; width: 52px; height: 52px;
+    border-radius: 50%; border: 3px solid;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-size: 11px; font-weight: 700;
+    flex-direction: column; gap: 2px;
+  }
+  .base.blue { background: rgba(30,100,255,0.3); border-color: #4fc3f7; color: #4fc3f7; bottom: 4%; left: 4%; }
+  .base.red { background: rgba(255,50,50,0.3); border-color: #ef9a9a; color: #ef9a9a; top: 4%; right: 4%; }
+  /* lords */
+  .boss {
+    position: absolute; width: 24px; height: 24px;
+    background: rgba(138,43,226,0.5); border: 2px solid #b39ddb;
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+  .boss.lord { top: 15%; left: 15%; }
+  .boss.turtle { bottom: 15%; right: 15%; }
+  .map-label {
+    position: absolute; background: rgba(10,22,40,0.85);
+    border: 1px solid rgba(240,180,41,0.4);
+    border-radius: 8px; padding: 4px 10px;
+    font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-size: 11px; font-weight: 700;
+    color: var(--gold); white-space: nowrap; pointer-events: none;
+  }
+  .map-info { flex: 1; }
+  .map-wrapper { display: flex; gap: 48px; align-items: flex-start; flex-wrap: wrap; }
+  .map-legend { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 2px solid; }
+  .info-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+    backdrop-filter: blur(12px); margin-bottom: 16px;
+  }
+  .info-card h4 { font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 17px; margin-bottom: 6px; color: var(--gold2); }
+  .info-card p { font-size: 14px; color: var(--text2); line-height: 1.7; }
+
+  /* ROLES */
+  .roles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .role-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 24px;
+    backdrop-filter: blur(12px);
+    transition: all 0.3s; cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .role-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+  .role-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .role-card.tank::before { background: linear-gradient(90deg, #78909c, #b0bec5); }
+  .role-card.fighter::before { background: linear-gradient(90deg, #ef5350, #ff7043); }
+  .role-card.assassin::before { background: linear-gradient(90deg, #7e57c2, #ab47bc); }
+  .role-card.mage::before { background: linear-gradient(90deg, #42a5f5, #00e5ff); }
+  .role-card.marksman::before { background: linear-gradient(90deg, #ffa726, var(--gold)); }
+  .role-card.support::before { background: linear-gradient(90deg, #66bb6a, #00c853); }
+  .role-icon { font-size: 40px; margin-bottom: 14px; }
+  .role-name { font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 22px; margin-bottom: 6px; }
+  .role-card.tank .role-name { color: #b0bec5; }
+  .role-card.fighter .role-name { color: #ff7043; }
+  .role-card.assassin .role-name { color: #ce93d8; }
+  .role-card.mage .role-name { color: #4fc3f7; }
+  .role-card.marksman .role-name { color: var(--gold); }
+  .role-card.support .role-name { color: #a5d6a7; }
+  .role-desc { font-size: 14px; color: var(--text2); margin-bottom: 16px; line-height: 1.7; }
+  .role-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .role-tag {
+    font-size: 11px; padding: 3px 10px; border-radius: 50px;
+    font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: 0.5px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text2);
+  }
+  .role-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .role-stat { }
+  .role-stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-bar { height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+  .stat-fill { height: 100%; border-radius: 3px; transition: width 0.8s; }
+  .fill-tank { background: #78909c; }
+  .fill-damage { background: #ef5350; }
+  .fill-speed { background: var(--gold); }
+  .fill-utility { background: #66bb6a; }
+
+  /* HEROES */
+  .hero-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .filter-btn {
+    padding: 8px 18px; border-radius: 50px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: transparent; color: var(--text2);
+    font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 14px;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    color: var(--gold); border-color: var(--gold);
+    background: rgba(240,180,41,0.1);
+  }
+  .heroes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .hero-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    transition: all 0.25s; cursor: pointer;
+  }
+  .hero-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 30px rgba(0,0,0,0.4), 0 0 0 1px rgba(240,180,41,0.2); }
+  .hero-portrait {
+    height: 90px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px; position: relative;
+  }
+  .hero-portrait::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 40px;
+    background: linear-gradient(to top, rgba(13,32,66,0.9), transparent);
+  }
+  .hero-info { padding: 10px 12px 14px; }
+  .hero-name { font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .hero-role-badge {
+    display: inline-block;
+    font-size: 10px; padding: 2px 8px; border-radius: 50px;
+    font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: 0.5px;
+  }
+  .badge-tank { background: rgba(120,144,156,0.2); color: #b0bec5; border: 1px solid #78909c44; }
+  .badge-fighter { background: rgba(239,83,80,0.2); color: #ff7043; border: 1px solid #ef535044; }
+  .badge-assassin { background: rgba(126,87,194,0.2); color: #ce93d8; border: 1px solid #7e57c244; }
+  .badge-mage { background: rgba(66,165,245,0.2); color: #4fc3f7; border: 1px solid #42a5f544; }
+  .badge-marksman { background: rgba(255,167,38,0.2); color: var(--gold); border: 1px solid #ffa72644; }
+  .badge-support { background: rgba(102,187,106,0.2); color: #a5d6a7; border: 1px solid #66bb6a44; }
+  .hero-diff {
+    display: flex; gap: 2px; margin-top: 6px;
+  }
+  .diff-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.1); }
+  .diff-dot.filled { background: var(--gold); }
+
+  /* TIPS */
+  .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  .tip-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 24px;
+    backdrop-filter: blur(12px);
+    display: flex; gap: 18px;
+  }
+  .tip-icon { font-size: 36px; flex-shrink: 0; }
+  .tip-title { font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 8px; color: var(--gold2); }
+  .tip-text { font-size: 14px; color: var(--text2); line-height: 1.75; }
+
+  /* OBJECTIVES */
+  .obj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+  .obj-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px 20px;
+    backdrop-filter: blur(12px);
+    text-align: center; transition: transform 0.2s;
+  }
+  .obj-card:hover { transform: translateY(-4px); }
+  .obj-icon { font-size: 44px; margin-bottom: 14px; }
+  .obj-name { font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 8px; }
+  .obj-desc { font-size: 13px; color: var(--text2); line-height: 1.7; }
+  .obj-reward {
+    display: inline-block; margin-top: 12px;
+    background: rgba(240,180,41,0.12); border: 1px solid rgba(240,180,41,0.25);
+    border-radius: 50px; padding: 4px 12px;
+    font-size: 12px; color: var(--gold); font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(5,10,25,0.85); z-index: 200;
+    backdrop-filter: blur(6px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: linear-gradient(135deg, #0d2042, #162d5a);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 36px; max-width: 520px; width: 90%;
+    position: relative; max-height: 85vh; overflow-y: auto;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(255,255,255,0.08); border: none; color: var(--text2);
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+    font-size: 18px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.15); color: white; }
+  .modal-hero-icon { font-size: 72px; margin-bottom: 16px; }
+  .modal-name { font-family: 'Black Ops One', Impact, fantasy; font-size: 28px; color: var(--gold); }
+  .modal-sub { color: var(--text2); font-size: 14px; margin-bottom: 20px; }
+  .modal-section { margin-bottom: 20px; }
+  .modal-section h4 { font-family: 'Rajdhani', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 16px; color: var(--accent); margin-bottom: 8px; }
+  .modal-section p { font-size: 14px; color: var(--text2); line-height: 1.7; }
+  .skill-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .skill-list li {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 10px 14px;
+    font-size: 14px; color: var(--text2);
+  }
+  .skill-list li strong { color: var(--text); }
+
+  /* FOOTER */
+  footer {
+    background: rgba(5,10,25,0.9);
+    border-top: 1px solid rgba(240,180,41,0.15);
+    padding: 40px 0; text-align: center;
+    color: var(--text2); font-size: 14px; margin-top: 40px;
+  }
+  footer .footer-logo { font-family: 'Black Ops One', Impact, fantasy; font-size: 20px; color: var(--gold); margin-bottom: 12px; }
+  footer p { opacity: 0.6; }
+
+  /* animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.6s ease forwards; }
+  .delay-1 { animation-delay: 0.1s; opacity: 0; }
+  .delay-2 { animation-delay: 0.2s; opacity: 0; }
+  .delay-3 { animation-delay: 0.3s; opacity: 0; }
+  .delay-4 { animation-delay: 0.4s; opacity: 0; }
+
+  
+  /* VIDEO SECTION */
+  .vid-layout { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .vid-thumb-card { flex: 1.2; min-width: 260px; }
+  .vid-thumbnail {
+    position: relative; border-radius: 14px; overflow: hidden;
+    cursor: pointer; aspect-ratio: 16/9;
+    border: 2px solid rgba(255,30,30,0.25);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    background: #111;
+  }
+  .vid-thumbnail img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
+  .vid-thumbnail:hover img { transform: scale(1.03); }
+  .vid-play-overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.35); transition: background 0.2s;
+  }
+  .vid-thumbnail:hover .vid-play-overlay { background: rgba(0,0,0,0.2); }
+  .vid-play-btn {
+    width: 64px; height: 64px; background: rgba(255,30,30,0.9);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; padding-left: 4px;
+    box-shadow: 0 4px 20px rgba(255,0,0,0.5);
+    transition: transform 0.2s;
+  }
+  .vid-thumbnail:hover .vid-play-btn { transform: scale(1.1); }
+  .vid-duration {
+    position: absolute; bottom: 10px; right: 10px;
+    background: rgba(0,0,0,0.85); color: white;
+    font-size: 12px; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .vid-meta { margin-top: 14px; }
+  .vid-channel { font-size: 13px; color: var(--text2); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .yt-dot { color: #ff4444; font-size: 10px; }
+  .vid-title-text { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 17px; color: var(--text); line-height: 1.4; margin-bottom: 12px; }
+  .vid-open-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,30,30,0.12); border: 1px solid rgba(255,30,30,0.3);
+    color: #ff6b6b; text-decoration: none; padding: 8px 18px;
+    border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 14px; transition: all 0.2s;
+  }
+  .vid-open-btn:hover { background: rgba(255,30,30,0.22); color: white; }
+  .vid-ts-panel {
+    flex: 1; min-width: 280px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+    backdrop-filter: blur(12px);
+  }
+  .vid-ts-header {
+    background: linear-gradient(90deg, rgba(240,180,41,0.12), transparent);
+    border-bottom: 1px solid rgba(240,180,41,0.15);
+    padding: 14px 18px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 15px; color: var(--gold);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .vid-ts-list { display: flex; flex-direction: column; }
+  .vid-ts-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    text-decoration: none;
+    transition: all 0.18s;
+    cursor: pointer;
+  }
+  .vid-ts-row:last-child { border-bottom: none; }
+  .vid-ts-row:hover { background: rgba(240,180,41,0.07); padding-left: 20px; }
+  .vid-ts-time {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px;
+    color: #ff5555; background: rgba(255,60,60,0.1);
+    border: 1px solid rgba(255,60,60,0.2);
+    padding: 2px 7px; border-radius: 5px;
+    min-width: 44px; text-align: center; flex-shrink: 0;
+  }
+  .vid-ts-body { flex: 1; }
+  .vid-ts-name { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px; color: var(--text); }
+  .vid-ts-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .vid-ts-badge {
+    font-size: 10px; padding: 2px 7px; border-radius: 50px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    flex-shrink: 0; border: 1px solid;
+  }
+  .vid-ts-ext { color: var(--gold); font-size: 13px; opacity: 0.4; flex-shrink: 0; }
+  .vid-ts-row:hover .vid-ts-ext { opacity: 1; }
+  @media (max-width: 768px) {
+    .vid-layout { flex-direction: column; }
+  }
+
+  @media (max-width: 768px) {
+    nav { display: none; }
+    .hero h1 { font-size: 36px; }
+    .map-wrapper { flex-direction: column; }
+    .map-visual { max-width: 100%; }
+    .heroes-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  }
+
+  /* YOUTUBE SECTION */
+  .yt-wrapper {
+    display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap;
+  }
+  .yt-player-box {
+    flex: 1.4; min-width: 300px;
+  }
+  .yt-frame-wrap {
+    position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+    border-radius: 16px; border: 2px solid rgba(255,0,0,0.3);
+    box-shadow: 0 0 40px rgba(255,0,0,0.15), 0 20px 40px rgba(0,0,0,0.4);
+  }
+  .yt-frame-wrap iframe {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    border-radius: 14px;
+  }
+  .yt-video-title {
+    margin-top: 14px; font-size: 14px; color: var(--text2);
+    display: flex; align-items: center; gap: 10px;
+    line-height: 1.5;
+  }
+  .yt-badge {
+    background: #ff0000; color: white;
+    font-size: 11px; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    padding: 3px 10px; border-radius: 4px; white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .yt-timestamps {
+    flex: 1; min-width: 280px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+    backdrop-filter: blur(12px);
+  }
+  .ts-header {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 16px; color: var(--gold);
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid rgba(240,180,41,0.15);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ts-list { display: flex; flex-direction: column; gap: 4px; }
+  .ts-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px;
+    cursor: pointer; transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .ts-item:hover {
+    background: rgba(240,180,41,0.08);
+    border-color: rgba(240,180,41,0.2);
+    transform: translateX(4px);
+  }
+  .ts-time {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 14px; color: #ff4444;
+    background: rgba(255,68,68,0.1); border: 1px solid rgba(255,68,68,0.2);
+    padding: 3px 8px; border-radius: 6px;
+    min-width: 48px; text-align: center; flex-shrink: 0;
+  }
+  .ts-info { flex: 1; }
+  .ts-name {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 14px; color: var(--text); margin-bottom: 2px;
+  }
+  .ts-desc { font-size: 12px; color: var(--text2); line-height: 1.4; }
+  .ts-badge-role {
+    font-size: 10px; padding: 2px 8px; border-radius: 50px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .ts-arrow {
+    color: var(--gold); font-size: 10px; flex-shrink: 0; opacity: 0.5;
+  }
+  .ts-item:hover .ts-arrow { opacity: 1; }
+  .yt-open-btn {
+    display: block; text-align: center; margin-top: 16px;
+    background: rgba(255,0,0,0.15); border: 1px solid rgba(255,0,0,0.3);
+    color: #ff6b6b; text-decoration: none;
+    padding: 10px; border-radius: 10px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 14px; transition: all 0.2s;
+  }
+  .yt-open-btn:hover {
+    background: rgba(255,0,0,0.25); border-color: #ff0000;
+    color: white;
+  }
+  @media (max-width: 768px) {
+    .yt-wrapper { flex-direction: column; }
+  }
+
+
+  .ts-item.ts-active {
+    background: rgba(240,180,41,0.12);
+    border-color: rgba(240,180,41,0.35);
+  }
+  .ts-item.ts-active .ts-arrow { opacity: 1; color: var(--gold2); }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="logo">
+      <div class="logo-icon">⚔️</div>
+      <div>
+        <div class="logo-text">MLBB <span>Academy</span></div>
+        <div class="logo-sub">คู่มือผู้เล่น Mobile Legends</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#map" class="active">แผนที่</a>
+      <a href="#roles">ตำแหน่ง</a>
+      <a href="#heroes">ฮีโร่</a>
+      <a href="#objectives">วัตถุประสงค์</a>
+      <a href="#tips">เทคนิค</a>
+      <a href="#video-section">วิดีโอ</a>
+      
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-tag fade-up">🎮 คู่มือสำหรับผู้เริ่มต้นและผู้เล่นขั้นสูง</div>
+      <h1 class="fade-up delay-1">เรียนรู้ <span class="gold">Mobile Legends</span><br>อย่างมือโปร</h1>
+      <p class="fade-up delay-2">ทุกสิ่งที่คุณต้องรู้เกี่ยวกับแผนที่ ตำแหน่ง ฮีโร่ และกลยุทธ์การเล่น เพื่อยกระดับทักษะของคุณ</p>
+      <div class="hero-btns fade-up delay-3">
+        <button class="btn-primary" onclick="document.getElementById('map').scrollIntoView({behavior:'smooth'})">เริ่มเรียนรู้ →</button>
+        <button class="btn-secondary" onclick="document.getElementById('heroes').scrollIntoView({behavior:'smooth'})">ดูฮีโร่ทั้งหมด</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="container">
+    <div class="stats-row fade-up delay-4">
+      <div class="stat-card"><div class="num">120+</div><div class="lbl">ฮีโร่ในเกม</div></div>
+      <div class="stat-card"><div class="num">6</div><div class="lbl">ประเภทตัวละคร</div></div>
+      <div class="stat-card"><div class="num">5v5</div><div class="lbl">รูปแบบการแข่งขัน</div></div>
+      <div class="stat-card"><div class="num">3</div><div class="lbl">เลนหลักในเกม</div></div>
+      <div class="stat-card"><div class="num">∞</div><div class="lbl">กลยุทธ์ที่เป็นไปได้</div></div>
+    </div>
+  </div>
+
+  <!-- MAP SECTION -->
+  <section id="map">
+    <div class="container">
+      <div class="section-title">🗺️ <span class="accent">แผนที่</span>ในเกม</div>
+      <div class="divider"></div>
+      <p class="section-sub">ทำความเข้าใจกับโครงสร้างแผนที่และพื้นที่สำคัญต่างๆ เพื่อวางแผนการเล่นอย่างชาญฉลาด</p>
+
+      <div class="map-wrapper">
+        <div class="map-visual">
+          <div class="map-grid"></div>
+          <div class="river-h"></div>
+          <div class="river-v"></div>
+
+          <!-- Bases -->
+          <div class="base blue"><span>🏰</span><span>BLUE</span></div>
+          <div class="base red"><span>🏰</span><span>RED</span></div>
+
+          <!-- Lane labels -->
+          <div class="lane lane-top" style="writing-mode:horizontal-tb">TOP LANE</div>
+          <div class="lane lane-bot" style="writing-mode:horizontal-tb">BOT LANE</div>
+          <div class="lane lane-mid">MID</div>
+
+          <!-- Jungle indicators -->
+          <div class="lane lane-jungle-top" style="opacity:0.5; font-size:10px">JUNGLE<br>TOP</div>
+          <div class="lane lane-jungle-bot" style="opacity:0.5; font-size:10px">JUNGLE<br>BOT</div>
+
+          <!-- Towers - Blue side -->
+          <div class="tower blue" style="top:8%;left:8%">🔵</div>
+          <div class="tower blue" style="top:8%;left:25%">🔵</div>
+          <div class="tower blue" style="top:60%;left:8%">🔵</div>
+          <div class="tower blue" style="top:75%;left:25%">🔵</div>
+          <div class="tower blue" style="top:45%;left:20%">🔵</div>
+
+          <!-- Towers - Red side -->
+          <div class="tower red" style="bottom:8%;right:8%">🔴</div>
+          <div class="tower red" style="bottom:8%;right:25%">🔴</div>
+          <div class="tower red" style="bottom:60%;right:8%">🔴</div>
+          <div class="tower red" style="bottom:75%;right:25%">🔴</div>
+          <div class="tower red" style="bottom:45%;right:20%">🔴</div>
+
+          <!-- Bosses -->
+          <div class="boss lord">👑</div>
+          <div class="boss turtle">🐢</div>
+
+          <!-- Labels -->
+          <div class="map-label" style="top:4%;left:50%;transform:translateX(-50%)">แม่น้ำ (River)</div>
+          <div class="map-label" style="top:14%;left:16%">ลอร์ด</div>
+          <div class="map-label" style="bottom:14%;right:16%">เต่า</div>
+        </div>
+
+        <div class="map-info">
+          <div class="info-card">
+            <h4>🔵 เลนบน (Top Lane)</h4>
+            <p>เลนด้านบนสำหรับ <strong>Fighter หรือ Offlaner</strong> — ตัวละครที่แข็งแกร่งและสามารถโซโลได้ดี ห่างไกลจากทีมแต่มีพื้นที่สำหรับ 1v1</p>
+          </div>
+          <div class="info-card">
+            <h4>⚔️ เลนกลาง (Mid Lane)</h4>
+            <p>ตำแหน่งสำหรับ <strong>Mage หรือ Assassin</strong> — อยู่ตรงกลางแผนที่ สามารถ roam ช่วยเพื่อนได้ทั้งสองข้าง มีอิทธิพลต่อเกมสูงมาก</p>
+          </div>
+          <div class="info-card">
+            <h4>🏹 เลนล่าง (Bot Lane)</h4>
+            <p><strong>Marksman + Support</strong> ทำงานร่วมกันที่เลนนี้ — Marksman ฟาร์มมิเนียน Support ปกป้องและช่วยในทีมไฟท์</p>
+          </div>
+          <div class="info-card">
+            <h4>🌲 ป่า (Jungle)</h4>
+            <p><strong>Jungler</strong> ไม่มีเลนประจำ — วิ่งในป่าเก็บมอนสเตอร์เพื่อเพิ่ม Level และ Gold อย่างรวดเร็ว แล้ว Gank ไปช่วยเลนที่กำลังเสียเปรียบ</p>
+          </div>
+
+          <div class="map-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#4fc3f7;border-color:#4fc3f7"></div>ทาวเวอร์ฝั่งสีน้ำเงิน</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ef9a9a;border-color:#ef9a9a"></div>ทาวเวอร์ฝั่งสีแดง</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#b39ddb;border-color:#b39ddb;border-radius:4px"></div>บอสพิเศษ (ลอร์ด/เต่า)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#4fc3f7;border-color:#4fc3f7;opacity:0.5"></div>แม่น้ำ (แนวกั้นเขตแดน)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section id="roles" style="background: rgba(0,0,0,0.2);">
+    <div class="container">
+      <div class="section-title">🎭 <span class="accent">ตำแหน่ง</span>และหน้าที่</div>
+      <div class="divider"></div>
+      <p class="section-sub">แต่ละตำแหน่งมีบทบาทและหน้าที่ที่แตกต่างกัน การเข้าใจบทบาทของตัวเองคือกุญแจสู่ชัยชนะ</p>
+
+      <div class="roles-grid">
+        <!-- TANK -->
+        <div class="role-card tank">
+          <div class="role-icon">🛡️</div>
+          <div class="role-name">TANK</div>
+          <div class="role-tags">
+            <span class="role-tag">ป้องกัน</span>
+            <span class="role-tag">Frontline</span>
+            <span class="role-tag">Initiator</span>
+          </div>
+          <div class="role-desc">ผู้พิทักษ์ทีม — มีพลังชีวิตสูง ทนทาน และมักนำหน้าในการต่อสู้ หน้าที่หลักคือดูดดาเมจจากศัตรูและป้องกันเพื่อนร่วมทีม</div>
+          <div class="role-stats">
+            <div class="role-stat"><div class="role-stat-label">ความทนทาน</div><div class="stat-bar"><div class="stat-fill fill-tank" style="width:95%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ดาเมจ</div><div class="stat-bar"><div class="stat-fill fill-damage" style="width:20%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ความเร็ว</div><div class="stat-bar"><div class="stat-fill fill-speed" style="width:40%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ยูทิลิตี้</div><div class="stat-bar"><div class="stat-fill fill-utility" style="width:80%"></div></div></div>
+          </div>
+          <div style="margin-top:16px;font-size:13px;color:var(--text2);">📍 <strong style="color:#b0bec5">เลนหลัก:</strong> เลนบน / Support Bot Lane</div>
+          <div style="margin-top:6px;font-size:13px;color:var(--text2);">⭐ <strong style="color:#b0bec5">ตัวอย่าง:</strong> Tigreal, Khufra, Atlas, Franco</div>
+        </div>
+
+        <!-- FIGHTER -->
+        <div class="role-card fighter">
+          <div class="role-icon">⚔️</div>
+          <div class="role-name">FIGHTER</div>
+          <div class="role-tags">
+            <span class="role-tag">Offlane</span>
+            <span class="role-tag">Sustain</span>
+            <span class="role-tag">Duelist</span>
+          </div>
+          <div class="role-desc">นักรบ — บาลานซ์ระหว่างดาเมจและความทนทาน เก่งในการต่อสู้ 1v1 และยืนเลนได้นาน มักอยู่ในฝั่ง Gold/EXP Lane</div>
+          <div class="role-stats">
+            <div class="role-stat"><div class="role-stat-label">ความทนทาน</div><div class="stat-bar"><div class="stat-fill fill-tank" style="width:65%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ดาเมจ</div><div class="stat-bar"><div class="stat-fill fill-damage" style="width:70%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ความเร็ว</div><div class="stat-bar"><div class="stat-fill fill-speed" style="width:55%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ยูทิลิตี้</div><div class="stat-bar"><div class="stat-fill fill-utility" style="width:40%"></div></div></div>
+          </div>
+          <div style="margin-top:16px;font-size:13px;color:var(--text2);">📍 <strong style="color:#ff7043">เลนหลัก:</strong> EXP Lane (เลนบน)</div>
+          <div style="margin-top:6px;font-size:13px;color:var(--text2);">⭐ <strong style="color:#ff7043">ตัวอย่าง:</strong> Chou, X.Borg, Leomord, Yu Zhong</div>
+        </div>
+
+        <!-- ASSASSIN -->
+        <div class="role-card assassin">
+          <div class="role-icon">🗡️</div>
+          <div class="role-name">ASSASSIN</div>
+          <div class="role-tags">
+            <span class="role-tag">Burst</span>
+            <span class="role-tag">Jungle</span>
+            <span class="role-tag">Roamer</span>
+          </div>
+          <div class="role-desc">นักล่า — ดาเมจสูงมาก แต่ป้องกันต่ำ เชี่ยวชาญการสังหารศัตรูที่ HP ต่ำในพริบตา มักเล่นในป่าหรือ Mid Lane</div>
+          <div class="role-stats">
+            <div class="role-stat"><div class="role-stat-label">ความทนทาน</div><div class="stat-bar"><div class="stat-fill fill-tank" style="width:20%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ดาเมจ</div><div class="stat-bar"><div class="stat-fill fill-damage" style="width:95%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ความเร็ว</div><div class="stat-bar"><div class="stat-fill fill-speed" style="width:90%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ยูทิลิตี้</div><div class="stat-bar"><div class="stat-fill fill-utility" style="width:30%"></div></div></div>
+          </div>
+          <div style="margin-top:16px;font-size:13px;color:var(--text2);">📍 <strong style="color:#ce93d8">เลนหลัก:</strong> Jungle / Mid Lane</div>
+          <div style="margin-top:6px;font-size:13px;color:var(--text2);">⭐ <strong style="color:#ce93d8">ตัวอย่าง:</strong> Lancelot, Hayabusa, Fanny, Ling</div>
+        </div>
+
+        <!-- MAGE -->
+        <div class="role-card mage">
+          <div class="role-icon">🔮</div>
+          <div class="role-name">MAGE</div>
+          <div class="role-tags">
+            <span class="role-tag">Magic DMG</span>
+            <span class="role-tag">CC</span>
+            <span class="role-tag">AoE</span>
+          </div>
+          <div class="role-desc">นักเวทย์ — ดาเมจเวทย์สูงมาก มักมีสกิล CC (Crowd Control) ที่ช่วยอิมมอบไลส์ศัตรู เหมาะสำหรับควบคุมทีมไฟท์</div>
+          <div class="role-stats">
+            <div class="role-stat"><div class="role-stat-label">ความทนทาน</div><div class="stat-bar"><div class="stat-fill fill-tank" style="width:25%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ดาเมจ</div><div class="stat-bar"><div class="stat-fill fill-damage" style="width:90%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ความเร็ว</div><div class="stat-bar"><div class="stat-fill fill-speed" style="width:45%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ยูทิลิตี้</div><div class="stat-bar"><div class="stat-fill fill-utility" style="width:85%"></div></div></div>
+          </div>
+          <div style="margin-top:16px;font-size:13px;color:var(--text2);">📍 <strong style="color:#4fc3f7">เลนหลัก:</strong> Mid Lane</div>
+          <div style="margin-top:6px;font-size:13px;color:var(--text2);">⭐ <strong style="color:#4fc3f7">ตัวอย่าง:</strong> Kagura, Vale, Cecilion, Lunox</div>
+        </div>
+
+        <!-- MARKSMAN -->
+        <div class="role-card marksman">
+          <div class="role-icon">🏹</div>
+          <div class="role-name">MARKSMAN</div>
+          <div class="role-tags">
+            <span class="role-tag">Gold Lane</span>
+            <span class="role-tag">DPS</span>
+            <span class="role-tag">Carry</span>
+          </div>
+          <div class="role-desc">มือปืนระยะไกล — ดาเมจต่อเนื่องสูงในระยะปลอดภัย ต้องการ Gold และ Farm มากที่สุด เป็นตัวหลักในการทำดาเมจช่วง Late Game</div>
+          <div class="role-stats">
+            <div class="role-stat"><div class="role-stat-label">ความทนทาน</div><div class="stat-bar"><div class="stat-fill fill-tank" style="width:15%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ดาเมจ</div><div class="stat-bar"><div class="stat-fill fill-damage" style="width:88%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ระยะโจมตี</div><div class="stat-bar"><div class="stat-fill fill-speed" style="width:95%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ยูทิลิตี้</div><div class="stat-bar"><div class="stat-fill fill-utility" style="width:30%"></div></div></div>
+          </div>
+          <div style="margin-top:16px;font-size:13px;color:var(--text2);">📍 <strong style="color:var(--gold)">เลนหลัก:</strong> Gold Lane (เลนล่าง)</div>
+          <div style="margin-top:6px;font-size:13px;color:var(--text2);">⭐ <strong style="color:var(--gold)">ตัวอย่าง:</strong> Brody, Beatrix, Wanwan, Claude</div>
+        </div>
+
+        <!-- SUPPORT -->
+        <div class="role-card support">
+          <div class="role-icon">💚</div>
+          <div class="role-name">SUPPORT</div>
+          <div class="role-tags">
+            <span class="role-tag">ซัพพอร์ต</span>
+            <span class="role-tag">Heal</span>
+            <span class="role-tag">Protect</span>
+          </div>
+          <div class="role-desc">ผู้สนับสนุน — ช่วยเพื่อนร่วมทีมด้วยการฮีล บัฟฟ์ หรือสกิลป้องกัน ไม่ได้เน้นดาเมจ แต่มีอิทธิพลต่อการอยู่รอดของทีมมหาศาล</div>
+          <div class="role-stats">
+            <div class="role-stat"><div class="role-stat-label">ความทนทาน</div><div class="stat-bar"><div class="stat-fill fill-tank" style="width:50%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ดาเมจ</div><div class="stat-bar"><div class="stat-fill fill-damage" style="width:25%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">การซัพพอร์ต</div><div class="stat-bar"><div class="stat-fill fill-utility" style="width:98%"></div></div></div>
+            <div class="role-stat"><div class="role-stat-label">ยูทิลิตี้</div><div class="stat-bar"><div class="stat-fill fill-utility" style="width:95%"></div></div></div>
+          </div>
+          <div style="margin-top:16px;font-size:13px;color:var(--text2);">📍 <strong style="color:#a5d6a7">เลนหลัก:</strong> Bot Lane / Roam</div>
+          <div style="margin-top:6px;font-size:13px;color:var(--text2);">⭐ <strong style="color:#a5d6a7">ตัวอย่าง:</strong> Estes, Angela, Rafaela, Mathilda</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEROES -->
+  <section id="heroes">
+    <div class="container">
+      <div class="section-title">🦸 <span class="accent">ฮีโร่</span>ทั้งหมด</div>
+      <div class="divider"></div>
+      <p class="section-sub">คลิกที่ฮีโร่เพื่อดูข้อมูลเพิ่มเติม รวมถึงสกิลและเคล็ดลับการเล่น</p>
+
+      <div class="hero-filter">
+        <button class="filter-btn active" onclick="filterHeroes('all', this)">ทั้งหมด</button>
+        <button class="filter-btn" onclick="filterHeroes('tank', this)">🛡️ Tank</button>
+        <button class="filter-btn" onclick="filterHeroes('fighter', this)">⚔️ Fighter</button>
+        <button class="filter-btn" onclick="filterHeroes('assassin', this)">🗡️ Assassin</button>
+        <button class="filter-btn" onclick="filterHeroes('mage', this)">🔮 Mage</button>
+        <button class="filter-btn" onclick="filterHeroes('marksman', this)">🏹 Marksman</button>
+        <button class="filter-btn" onclick="filterHeroes('support', this)">💚 Support</button>
+      </div>
+
+      <div class="heroes-grid" id="heroesGrid"></div>
+    </div>
+  </section>
+
+  <!-- OBJECTIVES -->
+  <section id="objectives" style="background: rgba(0,0,0,0.2);">
+    <div class="container">
+      <div class="section-title">🎯 <span class="accent">วัตถุประสงค์</span>สำคัญ</div>
+      <div class="divider"></div>
+      <p class="section-sub">นอกจากการสังหารศัตรู การควบคุมวัตถุประสงค์ในแผนที่คือกุญแจสู่ชัยชนะที่แท้จริง</p>
+
+      <div class="obj-grid">
+        <div class="obj-card">
+          <div class="obj-icon">👑</div>
+          <div class="obj-name" style="color:#b39ddb">ลอร์ด (Lord)</div>
+          <div class="obj-desc">บอสสุดแกร่งในป่าฝั่งซ้ายบน ฆ่าได้ตั้งแต่นาทีที่ 18 ทีมที่ฆ่าลอร์ดจะได้ Buff ให้มิเนียนแข็งแกร่งขึ้นมาก</div>
+          <div class="obj-reward">🏆 Buff + Superminion</div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-icon">🐢</div>
+          <div class="obj-name" style="color:#66bb6a">เต่า (Turtle)</div>
+          <div class="obj-desc">บอสขนาดกลางทางฝั่งขวาล่าง ปรากฏตั้งแต่เริ่มเกม ให้ Gold และ EXP แก่ทั้งทีม ควรฆ่าทุกครั้งที่ทำได้</div>
+          <div class="obj-reward">💰 Gold + EXP ทั้งทีม</div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-icon">🏰</div>
+          <div class="obj-name" style="color:#ef9a9a">ทาวเวอร์ (Tower)</div>
+          <div class="obj-desc">โครงสร้างป้องกันฐาน มีทั้งหมด 3 แถว ทาวเวอร์ช่วยป้องกันมิเนียนศัตรู และทำให้เลน Push ยากขึ้น</div>
+          <div class="obj-reward">💎 Gold + Map Control</div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-icon">🔥</div>
+          <div class="obj-name" style="color:#ff7043">เบสศัตรู (Base)</div>
+          <div class="obj-desc">เป้าหมายสูงสุดคือการทำลายฐานศัตรู! Nexus ที่ศูนย์กลางฐาน เมื่อถูกทำลายเกมจะจบลงทันที</div>
+          <div class="obj-reward">🏆 ชนะเกม!</div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-icon">💀</div>
+          <div class="obj-name" style="color:#ef5350">Kill (การสังหาร)</div>
+          <div class="obj-desc">สังหารศัตรูเพื่อรับ Gold และทำให้ตัวเองแข็งแกร่งขึ้น ศัตรูที่ตายต้องรอ Respawn ทำให้เสียตำแหน่งในแผนที่</div>
+          <div class="obj-reward">💰 Gold + Momentum</div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-icon">⚡</div>
+          <div class="obj-name" style="color:#ffa726">มิเนียน (Minion)</div>
+          <div class="obj-desc">หน่วยเล็กที่ออกมาทุกระลอกจากฐาน การ Last Hit มิเนียนให้ Gold เพิ่มเติม การฟาร์มมิเนียนอย่างสม่ำเสมอคือการสร้างความได้เปรียบ</div>
+          <div class="obj-reward">💰 Gold สม่ำเสมอ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIPS -->
+  <section id="tips">
+    <div class="container">
+      <div class="section-title">💡 <span class="accent">เทคนิค</span>สำหรับผู้เริ่มต้น</div>
+      <div class="divider"></div>
+      <p class="section-sub">เคล็ดลับที่มือโปรใช้เพื่อยกระดับการเล่น ทำตามสิ่งเหล่านี้และการ์ดของคุณจะพุ่งขึ้นอย่างรวดเร็ว</p>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-icon">🗺️</div>
+          <div>
+            <div class="tip-title">ดูมินิแมปอยู่เสมอ</div>
+            <div class="tip-text">มินิแมปในมุมล่างซ้ายคือข้อมูลทองคำ ดูว่าศัตรูอยู่ที่ไหน เพื่อน Roam ไปไหนแล้ว และหลีกเลี่ยงการถูก Gank ที่คาดไม่ถึง</div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🏃</div>
+          <div>
+            <div class="tip-title">อย่า Overextend</div>
+            <div class="tip-text">การเดินลึกเกินไปโดยไม่มีวิสัยทัศน์แผนที่คือสูตรตาย! ถ้า HP ต่ำให้กลับ Recall แล้วออกมาใหม่ดีกว่าเสียตายฟรี</div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">💰</div>
+          <div>
+            <div class="tip-title">ฟาร์มมิเนียนให้สม่ำเสมอ</div>
+            <div class="tip-text">มิเนียน 10 ตัว = ประมาณ Gold เทียบเท่า 1 Kill ฟาร์มอย่างสม่ำเสมอทุก Wave แม้ว่าจะไม่สามารถ Kill ศัตรูได้ก็ตาม</div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">👥</div>
+          <div>
+            <div class="tip-title">Team Fight เป็นทีม</div>
+            <div class="tip-text">อย่าเข้าต่อสู้คนเดียว 5 vs 1 มักจบที่การตายเสมอ รอให้เพื่อนครบก่อนเปิดศึก หรือ Ping เพื่อให้ทีมมารวมตัว</div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🎯</div>
+          <div>
+            <div class="tip-title">โฟกัสวัตถุประสงค์</div>
+            <div class="tip-text">หลังจากชนะ Team Fight อย่าแค่ Recall — Push ทาวเวอร์ หรือไปฆ่าลอร์ด/เต่าต่อเลย! นั่นคือวิธีแปลง Advantage เป็นชัยชนะ</div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">📚</div>
+          <div>
+            <div class="tip-title">เล่นฮีโร่น้อยตัวแต่เก่ง</div>
+            <div class="tip-text">สำหรับผู้เริ่มต้น เลือกฮีโร่ 2-3 ตัวที่ชอบแล้วฝึกให้เชี่ยวชาญ ดีกว่าเล่นหลายตัวแต่ไม่เก่งสักตัว</div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">⚙️</div>
+          <div>
+            <div class="tip-title">ปรับ Emblem และ Battle Spell</div>
+            <div class="tip-text">Emblem และ Battle Spell ที่เหมาะสมกับฮีโร่ช่วยเพิ่ม Performance อย่างมาก ค้นหาบิลด์ที่แนะนำสำหรับแต่ละฮีโร่ก่อนเล่น</div>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🗣️</div>
+          <div>
+            <div class="tip-title">สื่อสารกับทีมผ่าน Ping</div>
+            <div class="tip-text">ใช้ระบบ Ping ในเกมเพื่อส่งสัญญาณให้ทีม เช่น "มาช่วย", "ระวัง", "ไปบุก" แม้ว่าคุณจะไม่ได้พิมพ์ก็สื่อสารได้</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO SECTION -->
+  <section style="background: rgba(0,0,0,0.25); padding: 60px 0;">
+    <div class="container">
+      <div class="section-title">&#x1F3AC; <span class="accent">วิดีโอ</span>แนะนำการเล่น</div>
+      <div class="divider"></div>
+      <p class="section-sub">คลิปจาก Doyser อธิบายการเดินเกมทุกตำแหน่งใน MLBB — กดปุ่ม timestamp เพื่อข้ามไปยังตำแหน่งที่สนใจได้เลย</p>
+
+      <div class="vid-layout">
+        <!-- Thumbnail Card -->
+        <div class="vid-thumb-card">
+          <div class="vid-thumbnail" onclick="openYT(0)">
+            <img src="https://img.youtube.com/vi/9sMXma94aKs/maxresdefault.jpg" alt="MLBB Guide Video" onerror="this.src='https://img.youtube.com/vi/9sMXma94aKs/hqdefault.jpg'">
+            <div class="vid-play-overlay">
+              <div class="vid-play-btn">&#x25B6;</div>
+            </div>
+            <div class="vid-duration">26:35</div>
+          </div>
+          <div class="vid-meta">
+            <div class="vid-channel">
+              <span class="yt-dot">&#x25CF;</span> Doyser
+            </div>
+            <div class="vid-title-text">MLBB Talk: แนวทางการเดินเกมทุกตำแหน่ง</div>
+            <a href="https://youtu.be/9sMXma94aKs" target="_blank" rel="noopener" class="vid-open-btn">
+              &#x1F517; เปิดใน YouTube
+            </a>
+          </div>
+        </div>
+
+        <!-- Timestamps -->
+        <div class="vid-ts-panel">
+          <div class="vid-ts-header">&#x23F1; เลือกดูตามตำแหน่ง</div>
+          <div class="vid-ts-list">
+
+            <a href="https://youtu.be/9sMXma94aKs?t=0" target="_blank" rel="noopener" class="vid-ts-row">
+              <div class="vid-ts-time">0:00</div>
+              <div class="vid-ts-body">
+                <div class="vid-ts-name">&#x1F3AC; Intro — ภาพรวมทุกตำแหน่ง</div>
+                <div class="vid-ts-sub">เริ่มต้นที่นี่ก่อนดูตำแหน่งที่สนใจ</div>
+              </div>
+              <div class="vid-ts-ext">&#x2197;</div>
+            </a>
+
+            <a href="https://youtu.be/9sMXma94aKs?t=44" target="_blank" rel="noopener" class="vid-ts-row">
+              <div class="vid-ts-time">0:44</div>
+              <div class="vid-ts-body">
+                <div class="vid-ts-name">&#x2694;&#xFE0F; EXP Lane (Fighter)</div>
+                <div class="vid-ts-sub">การ 1v1, Split Push และยืนเลน EXP</div>
+              </div>
+              <span class="vid-ts-badge" style="background:rgba(239,83,80,0.15);color:#ff7043;border-color:#ef535044">Fighter</span>
+              <div class="vid-ts-ext">&#x2197;</div>
+            </a>
+
+            <a href="https://youtu.be/9sMXma94aKs?t=240" target="_blank" rel="noopener" class="vid-ts-row">
+              <div class="vid-ts-time">4:00</div>
+              <div class="vid-ts-body">
+                <div class="vid-ts-name">&#x1F332; Jungle (Assassin)</div>
+                <div class="vid-ts-sub">ลำดับ Camp, เวลา Gank และ Objective</div>
+              </div>
+              <span class="vid-ts-badge" style="background:rgba(126,87,194,0.15);color:#ce93d8;border-color:#7e57c244">Jungler</span>
+              <div class="vid-ts-ext">&#x2197;</div>
+            </a>
+
+            <a href="https://youtu.be/9sMXma94aKs?t=540" target="_blank" rel="noopener" class="vid-ts-row">
+              <div class="vid-ts-time">9:00</div>
+              <div class="vid-ts-body">
+                <div class="vid-ts-name">&#x1F52E; Mid Lane (Mage)</div>
+                <div class="vid-ts-sub">Rotation, Roam ช่วยทีมและควบคุมแผนที่</div>
+              </div>
+              <span class="vid-ts-badge" style="background:rgba(66,165,245,0.15);color:#4fc3f7;border-color:#42a5f544">Mage</span>
+              <div class="vid-ts-ext">&#x2197;</div>
+            </a>
+
+            <a href="https://youtu.be/9sMXma94aKs?t=840" target="_blank" rel="noopener" class="vid-ts-row">
+              <div class="vid-ts-time">14:00</div>
+              <div class="vid-ts-body">
+                <div class="vid-ts-name">&#x1F48C; Roaming (Support/Tank)</div>
+                <div class="vid-ts-sub">หน้าที่ Roamer, Vision และ Assist เพื่อน</div>
+              </div>
+              <span class="vid-ts-badge" style="background:rgba(102,187,106,0.15);color:#a5d6a7;border-color:#66bb6a44">Roamer</span>
+              <div class="vid-ts-ext">&#x2197;</div>
+            </a>
+
+            <a href="https://youtu.be/9sMXma94aKs?t=1109" target="_blank" rel="noopener" class="vid-ts-row">
+              <div class="vid-ts-time">18:29</div>
+              <div class="vid-ts-body">
+                <div class="vid-ts-name">&#x1F3F9; Gold Lane (Marksman)</div>
+                <div class="vid-ts-sub">ฟาร์ม Gold, Positioning และ Late Game Carry</div>
+              </div>
+              <span class="vid-ts-badge" style="background:rgba(255,167,38,0.15);color:#f0b429;border-color:#ffa72644">Marksman</span>
+              <div class="vid-ts-ext">&#x2197;</div>
+            </a>
+
+            <a href="https://youtu.be/9sMXma94aKs?t=1329" target="_blank" rel="noopener" class="vid-ts-row">
+              <div class="vid-ts-time">22:09</div>
+              <div class="vid-ts-body">
+                <div class="vid-ts-name">&#x1F6E1; Roaming เชิงลึก</div>
+                <div class="vid-ts-sub">เทคนิคขั้นสูง, Map Control และ Vision</div>
+              </div>
+              <span class="vid-ts-badge" style="background:rgba(120,144,156,0.15);color:#b0bec5;border-color:#78909c44">Tank</span>
+              <div class="vid-ts-ext">&#x2197;</div>
+            </a>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-logo">MLBB Academy ⚔️</div>
+    <p>คู่มือนี้จัดทำเพื่อการศึกษาและพัฒนาทักษะการเล่น Mobile Legends: Bang Bang</p>
+    <p style="margin-top:8px">Mobile Legends: Bang Bang เป็นเครื่องหมายการค้าของ Moonton</p>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="heroModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const heroes = [
+  // TANKS
+  { name: 'Tigreal', role: 'tank', icon: '🦁', diff: 1, title: 'ราชาแห่งการ Initiate', lane: 'Bot Lane / Roam', desc: 'Tank ระดับเริ่มต้นที่ดีที่สุด มีสกิล CC แน่น Ult รวมศัตรูได้ สำหรับผู้เริ่มต้นที่ต้องการเรียนตำแหน่ง Tank', skills: [{ name: 'Attack Wave (S1)', desc: 'ระเบิดคลื่นพลังงานออกไปข้างหน้า' }, { name: 'Sacred Hammer (S2)', desc: 'วิ่งพุ่งชนศัตรู ต้านสกิล' }, { name: 'Implosion (Ult)', desc: 'ดึงศัตรูรอบข้างมารวมกัน จุดจบของทีมศัตรู' }], tip: 'เปิด Ult หลังจากใช้ S2 พุ่งเข้าไปในกลุ่มศัตรู ให้ Ult ดึงได้สูงสุด 5 ตัว' },
+  { name: 'Khufra', role: 'tank', icon: '🏺', diff: 2, title: 'เจ้าแห่งทะเลทราย', lane: 'Roam', desc: 'Tank ที่มีทักษะ CC ต่อเนื่อง สามารถกระโดดเข้าหาศัตรูได้ไกล และบล็อกการแดชของศัตรูได้', skills: [{ name: 'Tyrant\'s Rage (S1)', desc: 'กระโดดไปยังเป้าหมาย Slow ศัตรูรอบจุด' }, { name: 'Bouncing Ball (S2)', desc: 'ม้วนตัวเป็นลูกบอล ดาเมจศัตรูที่ใช้แดชใส่' }, { name: 'Tyrant\'s Triumph (Ult)', desc: 'โจมตีศัตรูรอบข้างและ Knock Up' }], tip: 'S2 Counter-hard ศัตรูที่ใช้ Dash — Fanny, Lancelot ล้วนโดน Cancel' },
+  { name: 'Atlas', role: 'tank', icon: '🌊', diff: 3, title: 'ยักษ์แห่งมหาสมุทร', lane: 'Roam', desc: 'Tank ที่มี Ult อันทรงพลัง สามารถดึงศัตรูทั้งทีมเข้าหาตัวแล้วระเบิดพลัง เป็นหนึ่งใน Ult ที่เปลี่ยนเกมได้', skills: [{ name: 'Annihilate (S1)', desc: 'ระเบิดพลังงานรอบตัว Stun' }, { name: 'Perfect Match (S2)', desc: 'เชื่อมต่อกับ Crabbie และวิ่งใส่เป้าหมาย' }, { name: 'Fatal Links (Ult)', desc: 'เกาะศัตรูหลายตัวพร้อมกัน แล้วดึงรวมศูนย์' }], tip: 'ใช้ Flash ก่อน Ult เพื่อ Surprise ศัตรูและทำให้หนีได้ยากขึ้น' },
+  { name: 'Franco', role: 'tank', icon: '⚓', diff: 2, title: 'นักล่าทะเล', lane: 'Roam', desc: 'Tank สังหารที่มีสกิล Hook ดึงศัตรูเข้าหาตัว ถ้า Hook โดนคือมีโอกาสสูงที่ศัตรูจะตาย', skills: [{ name: 'Iron Hook (S1)', desc: 'ขว้าง Hook ไปดึงศัตรูมา — ต้องฝึก Aim ให้แม่น' }, { name: 'Fury Shock (S2)', desc: 'โจมตีหลายครั้ง ทำให้ตัวเองแข็งแกร่งขึ้น' }, { name: 'Bloody Hunt (Ult)', desc: 'กด Suppression ศัตรู ไม่สามารถขยับได้' }], tip: 'Hook ไปที่ทิศทางที่ศัตรูกำลังจะเดินไป ไม่ใช่ที่ศัตรูอยู่ตอนนี้' },
+  { name: 'Gatot Kaca', role: 'tank', icon: '🤖', diff: 2, title: 'หุ่นเหล็กแห่งยักษ์', lane: 'Roam', desc: 'Tank ที่มีสกิล CC ดีและสามารถบินเข้าไปในทีมศัตรูได้ Ult สามารถ Engage จากระยะไกล', skills: [{ name: 'Blast Iron Fist (S1)', desc: 'โจมตีด้วยหมัดพลังงาน' }, { name: 'Unbreakable (S2)', desc: 'สร้างกำแพงพลังงาน' }, { name: 'Avatar of Guardian (Ult)', desc: 'บินขึ้นแล้วพุ่งลงยังตำแหน่งที่เลือก' }], tip: 'Ult เหมาะมากสำหรับ Engage Team Fight จากระยะไกล หรือ Escape ฉุกเฉิน' },
+
+  // FIGHTERS
+  { name: 'Chou', role: 'fighter', icon: '🥋', diff: 3, title: 'ราชาแห่ง Kung Fu', lane: 'EXP Lane', desc: 'Fighter ที่มีความยืดหยุ่นสูง สกิลชุดคอมโบซับซ้อนแต่เมื่อเชี่ยวชาญแล้วทรงพลังมาก', skills: [{ name: 'Jeet Kune Do (S1)', desc: 'โจมตีต่อเนื่อง 3 ครั้ง' }, { name: 'Shunpo (S2)', desc: 'แดชเร็ว Immune ระหว่างเคลื่อนที่' }, { name: 'The Way of Dragon (Ult)', desc: 'เตะศัตรูไปทิศทางที่ต้องการ — คีย์สกิล' }], tip: 'คอมโบพื้นฐาน: S2 → AA → S1 → S1 → Ult เตะทิ้งออกจากทีม' },
+  { name: 'Yu Zhong', role: 'fighter', icon: '🐲', diff: 2, title: 'เจ้าแห่งมังกร', lane: 'EXP Lane', desc: 'Fighter ที่ Sustain ตัวเองได้ดีมาก เป็นมังกรในรูปแบบ Ult ที่ทรงพลัง เหมาะสำหรับผู้ที่ชอบ 1v1', skills: [{ name: 'Dragon Tail (S1)', desc: 'โจมตีด้วยหางมังกร สร้าง Shield' }, { name: 'Soul Grip (S2)', desc: 'Slow ศัตรูรอบข้าง' }, { name: 'Serpent Transformation (Ult)', desc: 'แปลงร่างเป็นมังกร พลังชีวิตเพิ่มขึ้น' }], tip: 'ยิ่งสู้นาน ยิ่งแข็งแกร่ง เพราะ Passive สร้าง Shield จากดาเมจที่ทำได้' },
+  { name: 'X.Borg', role: 'fighter', icon: '🔥', diff: 2, title: 'นักล่าไฟ', lane: 'EXP Lane', desc: 'Fighter ที่ดาเมจสูงมากเป็นพื้นที่ มีกลไก Armor พิเศษ และ Ult ที่ระเบิดพลังงานรอบตัว', skills: [{ name: 'Fire Missiles (S1)', desc: 'ยิงขีปนาวุธไฟใส่ศัตรู' }, { name: 'Fire Stake (S2)', desc: 'ปักหอกไฟดูดพลังชีวิตศัตรู' }, { name: 'Last Insanity (Ult)', desc: 'ทิ้ง Armor แล้วระเบิดพลังงานไฟ' }], tip: 'ใช้ Ult เมื่อ HP ต่ำ Armor จะระเบิดและ Heal ตัวเองได้' },
+  { name: 'Leomord', role: 'fighter', icon: '🦁', diff: 2, title: 'อัศวินม้า', lane: 'EXP Lane', desc: 'Fighter ที่ขี่ม้าใน Ult ทำให้เคลื่อนที่เร็วและมีพื้นที่ AOE สูง เหมาะกับการ Splitpush', skills: [{ name: 'Momentum (S1)', desc: 'โจมตีแบบ AoE รอบตัว' }, { name: 'Decimation Assault (S2)', desc: 'พุ่งตรงใส่ศัตรู' }, { name: 'Phantom Steed (Ult)', desc: 'ขึ้นม้าผี เร็วขึ้น โจมตี AoE' }], tip: 'Ult เหมาะมากกับการ Chase หรือ Escape เพราะความเร็วม้าสูงมาก' },
+  { name: 'Paquito', role: 'fighter', icon: '🥊', diff: 3, title: 'นักมวยสีทอง', lane: 'EXP Lane / Jungle', desc: 'Fighter ที่คอมโบสกิลแน่นมาก ต้องใช้ Passive ให้เป็นเพื่อลดคูลดาวน์และเพิ่มดาเมจ', skills: [{ name: 'Champ Stance (S1)', desc: 'บัฟตัวเอง เพิ่มดาเมจ' }, { name: 'Heavy Left Punch (S2)', desc: 'หมัดซ้าย Stun' }, { name: 'Champion Punch (Ult)', desc: 'หมัดชุดที่ทรงพลัง' }], tip: 'ใช้สกิลทุกตัวสลับกับ AA เพื่อ Stack Passive และ Reset Cooldown' },
+
+  // ASSASSINS
+  { name: 'Lancelot', role: 'assassin', icon: '⚔️', diff: 3, title: 'อัศวินพาย', lane: 'Jungle', desc: 'Assassin ที่เร็วและ Mobile มาก สกิลทั้งหมดทำให้เขา Immune ต่อดาเมจชั่วคราว ยากที่จะจับ', skills: [{ name: 'Puncture (S1)', desc: 'พุ่งไปยังเป้าหมาย Immune ชั่วขณะ' }, { name: 'Thorned Rose (S2)', desc: 'โจมตีพื้นที่ Immune ชั่วขณะ' }, { name: 'Phantom Execution (Ult)', desc: 'หายตัวแล้วโจมตี Burst สูง' }], tip: 'ใช้ S1 → S2 → S1 กลับ เป็น Combo พื้นฐานที่ Dodge ดาเมจได้ด้วย' },
+  { name: 'Hayabusa', role: 'assassin', icon: '🥷', diff: 3, title: 'ฉมบนินจา', lane: 'Jungle', desc: 'Assassin ที่แจกสกิลด้วยเงา เคลื่อนที่รวดเร็ว Ult สังหารศัตรูเดี่ยวได้อย่างง่ายดาย', skills: [{ name: 'Ninjutsu: Quad Shadow (S1)', desc: 'โยนดาวนินจาและ Teleport' }, { name: 'Ninjutsu: Ougi: Shadow Kill (S2)', desc: 'โจมตีรวดเร็ว สร้างเงา' }, { name: 'Ougi: Shadow Kill (Ult)', desc: 'ล็อกศัตรู 1 ตัว โจมตีด้วยเงาซ้ำๆ' }], tip: 'วางเงาให้ดีก่อนเริ่ม Teamfight เพื่อ Escape หลัง Ult เสร็จ' },
+  { name: 'Ling', role: 'assassin', icon: '🧊', diff: 5, title: 'ดาบน้ำแข็ง', lane: 'Jungle', desc: 'Assassin ระดับสูงสุด วิ่งบนกำแพงได้ Mobile สุดขีด แต่ต้องการทักษะและ Mechanical ขั้นสูง', skills: [{ name: 'Finch Poise (S1)', desc: 'กระโดดขึ้นกำแพงและวิ่งบนนั้น' }, { name: 'Defiant Sword (S2)', desc: 'โจมตีเร็วๆ' }, { name: 'Tempest of Blades (Ult)', desc: 'กระโดดสูง ระเบิดดาบน้ำแข็ง Invulnerable' }], tip: 'ฝึกวิ่งกำแพงและ Gank จากทิศที่คาดไม่ถึง — ความเซอร์ไพรส์คือจุดแข็ง' },
+  { name: 'Fanny', role: 'assassin', icon: '🪃', diff: 5, title: 'นางฟ้าสายเคเบิล', lane: 'Jungle', desc: 'Assassin ที่ยากที่สุดในเกม! ต้องใช้เคเบิลชนกำแพงเพื่อเคลื่อนที่ ถ้าเก่งจะ Unstoppable', skills: [{ name: 'Steel Cable (S1)', desc: 'ยิงสายเคเบิลเกาะกำแพง — Core Skill' }, { name: 'Cut Throat (S2)', desc: 'พุ่งไปสังหารเป้าหมาย' }, { name: 'Air Superiority (Ult)', desc: 'บินสูงระเบิดดาเมจรอบตัว' }], tip: 'เริ่มฝึกในโหมด Custom หรือ Classic ก่อน — S1 ต้องชนกำแพงสองครั้งจึงจะบินได้' },
+  { name: 'Gusion', role: 'assassin', icon: '🃏', diff: 4, title: 'นักมายากล', lane: 'Jungle / Mid', desc: 'Assassin ที่คอมโบด้วย Dagger ล็อคเป้าหมายและระเบิด Burst สูงมาก ต้องฝึก Combo ให้แม่น', skills: [{ name: 'Sword Spike (S1)', desc: 'โยน Dagger ไปและ Teleport ตาม' }, { name: 'Shadowblade Slaughter (S2)', desc: 'โยน Dagger 5 อัน รอบตัว' }, { name: 'Incandescence (Ult)', desc: 'Reset สกิลทั้งหมดและเพิ่มดาเมจ' }], tip: 'Combo: S2 → S1 → Ult → S1 → S2 — จัดการใน 1.5 วินาที' },
+
+  // MAGES
+  { name: 'Kagura', role: 'mage', icon: '🌸', diff: 4, title: 'นักเวทย์ร่ม', lane: 'Mid Lane', desc: 'Mage ที่ต้องการ Mechanical สูง ควบคุมร่ม 2 จุดพร้อมกัน สกิล CC แน่น ดาเมจสูง', skills: [{ name: 'Seimei Umbrella Open (S1)', desc: 'เปิดร่มโจมตี หรือ Teleport ไปยังร่ม' }, { name: 'Rasho Umbrella Flee (S2)', desc: 'Dash ออก Remove CC' }, { name: 'Yin Yang Overturn (Ult)', desc: 'ดึงร่มกลับ สร้างดาเมจสูงมาก' }], tip: 'วางร่มไว้ข้างๆ ศัตรูก่อน แล้ว S1 Teleport แล้ว Ult กลับ — จัดการได้ทันที' },
+  { name: 'Vale', role: 'mage', icon: '🌪️', diff: 3, title: 'เวทย์มนตร์ลม', lane: 'Mid Lane', desc: 'Mage ที่มีสกิล AoE ลม Slow และ Knock Up ทำให้ศัตรูลำบากในการเข้าหา', skills: [{ name: 'Windblow (S1)', desc: 'ระเบิดลมออกไปข้างหน้า — เลือก Upgrade' }, { name: 'Windbreaker (S2)', desc: 'สร้างพายุรอบตัว — เลือก Upgrade' }, { name: 'Windstorm (Ult)', desc: 'เรียกพายุดูดศัตรูเข้าศูนย์กลาง' }], tip: 'เลือก Upgrade สกิลทั้งสองตามสถานการณ์ — Slow สำหรับหนีหรือ Knock Up สำหรับต่อสู้' },
+  { name: 'Cecilion', role: 'mage', icon: '🧛', diff: 2, title: 'เคานท์แห่งค่ำคืน', lane: 'Mid Lane', desc: 'Mage ดาเมจสูงมากในระยะ Late Game โจมตีทีละตัวได้ดีหรือ AoE ก็ได้', skills: [{ name: 'Bat Impact (S1)', desc: 'ยิงพลังงานดาเมจสูง' }, { name: 'Sanguine Cloak (S2)', desc: 'ดึงศัตรูรอบข้างเข้าหา' }, { name: 'Bats Feast (Ult)', desc: 'แปลงร่าง ชีวิตและดาเมจสูงขึ้น' }], tip: 'S1 ทุกครั้งที่ใช้จะสะสม Stack เพิ่มดาเมจถาวร ฟาร์ม S1 ให้ Stack เยอะก่อน Teamfight' },
+  { name: 'Lunox', role: 'mage', icon: '🌙', diff: 4, title: 'เทพธิดาแห่งดาว', lane: 'Mid Lane', desc: 'Mage แบบ Dual-Mode สลับโหมด Light/Dark ให้สกิลต่างกัน เรียนรู้ยากแต่ทรงพลังมาก', skills: [{ name: 'Starlight Pulse (Chaos Mode)', desc: 'Heal และ Buff' }, { name: 'Darkening (Order Mode)', desc: 'Slow ดาเมจ' }, { name: 'Ultrablink (Ult)', desc: 'สลับโหมดพร้อม Dash/ระเบิด' }], tip: 'สลับ Mode ให้เป็นจังหวะ — ใช้ Chaos Ult เพื่อ Invulnerable หนีตาย' },
+  { name: 'Harith', role: 'mage', icon: '☀️', diff: 3, title: 'จิ้งจอกแสงอรุณ', lane: 'Mid Lane / Jungle', desc: 'Mage ที่ Mobile มากที่สุด Dash ได้บ่อยมาก ยากที่จะจับ แต่ดาเมจก็สูงมากเช่นกัน', skills: [{ name: 'Synchro Fission (S1)', desc: 'สร้างคลื่น Clone โจมตีสองทาง' }, { name: 'Chrono Dash (S2)', desc: 'Dash พร้อมบัฟ' }, { name: 'Secret Rival (Ult)', desc: 'หายตัวชั่วคราว เพิ่มพลังทุกสกิล' }], tip: 'ใช้ Ult เพื่อ Reset หรือ Escape — S2 Cooldown ลดลงทุกครั้งที่ AA' },
+
+  // MARKSMEN
+  { name: 'Brody', role: 'marksman', icon: '🔫', diff: 2, title: 'มือปืนตะวันตก', lane: 'Gold Lane', desc: 'Marksman ที่โจมตีช้าแต่ดาเมจต่อครั้งสูงมาก เหมาะสำหรับผู้ที่เพิ่งเริ่มเล่น Marksman', skills: [{ name: 'Corrosive Strike (S1)', desc: 'โจมตีสร้างดาเมจสะสม' }, { name: 'Torn-Apart Memory (S2)', desc: 'ระเบิดดาเมจ Stack' }, { name: 'Torn-Apart Memory (Ult)', desc: 'ยิงเป้าหมายทั่วแผนที่ ดาเมจ x Stack' }], tip: 'สะสม Stack บนเป้าหมาย 4 ชั้นก่อน แล้ว S2 หรือ Ult เพื่อ Burst สูงสุด' },
+  { name: 'Beatrix', role: 'marksman', icon: '🎯', diff: 3, title: 'สาวสี่ปืน', lane: 'Gold Lane', desc: 'Marksman ที่มีปืนหลายกระบอก สลับตามสถานการณ์ ระยะใกล้-ไกล Shotgun-Sniper', skills: [{ name: 'Shotgun / Sniper / AR / RL', desc: 'สลับอาวุธ 4 ชนิดแต่ละชนิดสกิลต่างกัน' }, { name: 'Ult แต่ละปืน', desc: 'ทุกปืนมี Ult เฉพาะตัว' }], tip: 'Renner (Sniper) เหมาะกับ Poke, Westin (Shotgun) เหมาะกับระยะใกล้ รู้จักใช้ให้เป็น' },
+  { name: 'Wanwan', role: 'marksman', icon: '🎋', diff: 3, title: 'สาวดาบนินจา', lane: 'Gold Lane', desc: 'Marksman ที่ Immune ด้วย Dash และ Ult ทรงพลังมากเมื่อโดน Weakness ครบ 4 จุด', skills: [{ name: 'Swallow\'s Path (S1)', desc: 'โยนดาว Marked ศัตรู' }, { name: 'Tiger Pace (S2)', desc: 'Dash เล็ก Reset เมื่อ Mark ครบ' }, { name: 'Crossbow of Tang (Ult)', desc: 'บินยิงโจมตีทุกเป้าหมาย Immune' }], tip: 'โดน Weakness ครบ 4 ทิศทาง S2 Reset และ Ult ปลดล็อก ฝึก Hit จาก 4 ทิศ' },
+  { name: 'Claude', role: 'marksman', icon: '🐒', diff: 2, title: 'ลิงนักขโมย', lane: 'Gold Lane', desc: 'Marksman ที่ Attack Speed สูงมากช่วง Late Game มีเพื่อนลิง Dexter ช่วยในการต่อสู้', skills: [{ name: 'Art of Thievery (S1)', desc: 'ขโมย Attack Speed จากศัตรู' }, { name: 'Battle Mirror Image (S2)', desc: 'สลับที่กับ Dexter หรือ Dash' }, { name: 'Blazing Duet (Ult)', desc: 'ยิงกระสุน Slow ศัตรูรอบข้าง' }], tip: 'ฟาร์ม Turtle บ่อยๆ เพื่อสะสม Stack S1 — Late Game ทำดาเมจได้มหาศาล' },
+  { name: 'Moskov', role: 'marksman', icon: '🏴‍☠️', diff: 2, title: 'มือปืนอมตะ', lane: 'Gold Lane', desc: 'Marksman ที่โจมตีทะลุศัตรูหลายตัว ใช้กำแพง Stun ศัตรูได้ เหมาะกับ Poke และการต่อสู้', skills: [{ name: 'Abyss Walker (S1)', desc: 'Dash พร้อม Silence' }, { name: 'Spear of Misery (S2)', desc: 'ยิงทะลุหลายศัตรู Knock Back' }, { name: 'Spear of Death (Ult)', desc: 'ยิงระยะไกลทั่วแผนที่' }], tip: 'S2 ดัน + Stun ศัตรูชนกำแพง — วางตำแหน่งให้ดีก่อนยิง' },
+
+  // SUPPORTS
+  { name: 'Estes', role: 'support', icon: '🌿', diff: 1, title: 'เอลฟ์นักฮีล', lane: 'Bot Lane / Roam', desc: 'Support ที่ฮีลได้มากที่สุดในเกม ง่ายสำหรับผู้เริ่มต้น เหมาะสำหรับผู้ที่ชอบช่วยเหลือทีม', skills: [{ name: 'Midnight Sonata (S1)', desc: 'โจมตีและสะสม Chain Code' }, { name: 'Elf\'s Gift (S2)', desc: 'ฮีลเป้าหมาย หรือฮีลตัวเอง' }, { name: 'Blessing of Moon Elves (Ult)', desc: 'ฮีล AoE ทั้งทีม ต่อเนื่อง' }], tip: 'ติดตาม Carry ตลอด ฮีลให้เขา และ Ult เมื่อ Team Fight เริ่มต้น' },
+  { name: 'Angela', role: 'support', icon: '🪆', diff: 2, title: 'ตุ๊กตาเวทย์มนตร์', lane: 'Bot Lane / Roam', desc: 'Support ที่สามารถเข้าไปอยู่ในร่างเพื่อนเพื่อช่วยในการต่อสู้และให้ Buff Shield', skills: [{ name: 'Love Wave (S1)', desc: 'Slow ศัตรู Buff เพื่อน' }, { name: 'Puppet-On-A-String (S2)', desc: 'ยิงสายเชือกดึงศัตรู' }, { name: 'Heartguard (Ult)', desc: 'เข้าไปในร่างเพื่อน ให้ Shield + Buff' }], tip: 'เลือก Ult เข้าร่าง Carry หรือ Tank ที่กำลัง Engage — Shield จะช่วยได้มาก' },
+  { name: 'Mathilda', role: 'support', icon: '🦅', diff: 3, title: 'ผู้พิทักษ์นกอินทรี', lane: 'Roam', desc: 'Support ที่ Mobile มาก สามารถพา Carry หนีออกจากสถานการณ์อันตราย หรือ Engage ได้', skills: [{ name: 'Guiding Wind (S1)', desc: 'สร้าง Mark แล้วตาม Dash' }, { name: 'Circling Eagle (S2)', desc: 'บินวนรอบเป้าหมาย Buff' }, { name: 'Guiding Wind (Ult)', desc: 'พาเพื่อนร่วมทีมบินไปที่ Target' }], tip: 'ใช้ Ult ช่วย Carry หนีออกจากอันตราย หรือ Engage เข้า Team Fight พร้อมๆ กัน' },
+  { name: 'Rafaela', role: 'support', icon: '😇', diff: 1, title: 'ทูตสวรรค์', lane: 'Bot Lane / Roam', desc: 'Support ที่ฮีลและ Slow ง่ายที่สุดคนหนึ่ง เหมาะมากสำหรับผู้เริ่มต้นตำแหน่ง Support', skills: [{ name: 'Light of Retribution (S1)', desc: 'โจมตี Slow ศัตรู' }, { name: 'Holy Healing (S2)', desc: 'ฮีลตัวเองและเพื่อนใกล้ๆ' }, { name: 'Holy Baptism (Ult)', desc: 'ระเบิดแสง Stun ศัตรูด้านหน้า' }], tip: 'ฮีลให้เพื่อนและ Slow ศัตรูในทุก Wave Fight — เรียบง่ายแต่ได้ผล' },
+];
+
+function renderHeroes(filter = 'all') {
+  const grid = document.getElementById('heroesGrid');
+  const filtered = filter === 'all' ? heroes : heroes.filter(h => h.role === filter);
+  // Store filtered list so index lookup works
+  window._filteredHeroes = filtered;
+  grid.innerHTML = filtered.map((h, idx) => `
+    <div class="hero-card" data-idx="${idx}" data-role="${h.role}">
+      <div class="hero-portrait" style="background: ${roleGradient(h.role)}">${h.icon}</div>
+      <div class="hero-info">
+        <div class="hero-name">${h.name}</div>
+        <span class="hero-role-badge badge-${h.role}">${roleLabel(h.role)}</span>
+        <div class="hero-diff">
+          ${[1,2,3,4,5].map(i => `<div class="diff-dot ${i<=h.diff?'filled':''}"></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Attach click via event delegation (safe from quote issues)
+  grid.querySelectorAll('.hero-card').forEach(card => {
+    card.addEventListener('click', function() {
+      const idx = parseInt(this.getAttribute('data-idx'));
+      showHero(window._filteredHeroes[idx]);
+    });
+  });
+}
+
+function roleGradient(r) {
+  const g = { tank:'linear-gradient(135deg,#1a2a3a,#263547)', fighter:'linear-gradient(135deg,#2a1a1a,#3d2020)', assassin:'linear-gradient(135deg,#1f1535,#2d1d4a)', mage:'linear-gradient(135deg,#0d2035,#1a3a50)', marksman:'linear-gradient(135deg,#2a200a,#3d3010)', support:'linear-gradient(135deg,#0a2515,#153525)' };
+  return g[r] || '#162d5a';
+}
+
+function roleLabel(r) {
+  return { tank:'Tank', fighter:'Fighter', assassin:'Assassin', mage:'Mage', marksman:'Marksman', support:'Support' }[r] || r;
+}
+
+function filterHeroes(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHeroes(filter);
+}
+
+function showHero(h) {
+  const diffStars = `<div class="hero-diff">${[1,2,3,4,5].map(i=>`<div class="diff-dot ${i<=h.diff?'filled':''}" style="width:12px;height:12px"></div>`).join('')}</div>`;
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-hero-icon">${h.icon}</div>
+    <div class="modal-name">${h.name}</div>
+    <div class="modal-sub">${h.title} | <span class="hero-role-badge badge-${h.role}">${roleLabel(h.role)}</span> ${diffStars}</div>
+    <div class="modal-section">
+      <h4>📖 เกี่ยวกับ</h4>
+      <p>${h.desc}</p>
+    </div>
+    <div class="modal-section">
+      <h4>📍 เลนหลัก</h4>
+      <p>${h.lane}</p>
+    </div>
+    <div class="modal-section">
+      <h4>⚡ สกิล</h4>
+      <ul class="skill-list">
+        ${h.skills.map(s=>`<li><strong>${s.name}:</strong> ${s.desc}</li>`).join('')}
+      </ul>
+    </div>
+    <div class="modal-section">
+      <h4>💡 เคล็ดลับ</h4>
+      <p>${h.tip}</p>
+    </div>
+  `;
+  document.getElementById('heroModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('heroModal').classList.remove('open');
+}
+
+// Nav smooth scroll
+document.querySelectorAll('nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+    document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
+
+
+function seekVideo(seconds) {
+  const iframe = document.getElementById('ytPlayer');
+  if (iframe) {
+    iframe.src = 'https://www.youtube.com/embed/9sMXma94aKs?start=' + seconds + '&autoplay=1&enablejsapi=1';
+    // Scroll to video
+    iframe.closest('.yt-player-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Highlight active timestamp
+    document.querySelectorAll('.ts-item').forEach(el => el.classList.remove('ts-active'));
+    event.currentTarget.classList.add('ts-active');
+  }
+}
+
+// Safe init after DOM ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', renderHeroes);
+} else {
+  renderHeroes();
+}
+</script>
+</body>
+</html>
